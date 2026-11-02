@@ -27,19 +27,8 @@ public class NoVillagers extends ZetaModule {
 	@PlayEvent
 	public void onSpawn(ZEntityJoinLevel event) {
 		Entity e = event.getEntity();
-		if(e instanceof Villager || e instanceof ZombieVillager) {
+		if(e instanceof Villager || e instanceof ZombieVillager)
 			event.cancel();
-			
-			BlockPos pos = e.blockPosition();
-			for(int x = -100; x < 100; x++)
-				for(int y = -20; y < 20; y++)
-					for(int z = -100; z < 100; z++) {
-						BlockPos test = pos.offset(x, y, z);
-						BlockState state = e.level().getBlockState(test);
-						if(state.getBlock() == Blocks.EMERALD_ORE)
-							System.out.println("emerald exists at " + test);
-					}
-		}
 	}
 	
 	@PlayEvent
