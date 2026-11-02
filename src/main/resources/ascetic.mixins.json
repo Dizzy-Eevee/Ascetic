@@ -2,10 +2,10 @@
   "minVersion": "0.8",
   "required": true,
   "compatibilityLevel": "JAVA_21",
-  "refmap": "quark.mixins.refmap.json",
-  "package": "org.violetmoon.quark.mixin.mixins",
+  "refmap": "ascetic.mixins.refmap.json",
+  "package": "org.violetmoon.ascetic.mixin",
   "mixins": [
-    
+    "ChunkGeneratorMixin"
   ],
   "client": [
    

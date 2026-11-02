@@ -1,4 +1,4 @@
-package org.violetmoon.ascetic.config;
+package org.violetmoon.ascetic.base.config;
 
 public class AsceticGeneralConfig {
 

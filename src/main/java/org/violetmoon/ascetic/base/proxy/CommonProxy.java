@@ -1,11 +1,11 @@
-package org.violetmoon.ascetic.proxy;
+package org.violetmoon.ascetic.base.proxy;
 
 import java.util.List;
 
 import net.minecraft.world.item.Items;
 
 import org.violetmoon.ascetic.base.Ascetic;
-import org.violetmoon.ascetic.config.AsceticGeneralConfig;
+import org.violetmoon.ascetic.base.config.AsceticGeneralConfig;
 import org.violetmoon.zeta.module.ZetaCategory;
 import org.violetmoon.zetaimplforge.module.ModFileScanDataModuleFinder;
 
