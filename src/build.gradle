@@ -67,12 +67,12 @@ neoForge {
             //tag the new run configs just so we remember to click them instead of the old NeoGradle run configs
             ideName = ideName.get() + " (MDG)"
             
-            systemProperties.putAll ([
+            /*systemProperties.putAll ([
               "mixin.debug.export": "true",
               "forge.logging.markers": ["REGISTRIES"].join(","), //SCAN / REGISTRIES / REGISTRYDUMP
               "forge.logging.console.level": org.slf4j.event.Level.DEBUG.toString(),
               "ascetic.auditMixins": "true",
-            ])
+            ])*/
             
             jvmArguments.addAll(
               "-XX:+IgnoreUnrecognizedVMOptions", //not all VMs support this next flag:
