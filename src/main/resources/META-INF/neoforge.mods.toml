@@ -1,0 +1,32 @@
+modLoader="javafml"
+loaderVersion="[3,)"
+issueTrackerURL="https://github.com/VazkiiMods/Ascetic"
+license="https://github.com/VazkiiMods/Ascetic/blob/master/LICENSE.md"
+
+[[mods]]
+modId="ascetic"
+displayName="Ascetic"
+version="${file.jarVersion}"
+authors="Vazkii"
+description='''Simplifying Minecraft to its core.'''
+logoFile = "logo.png"
+
+[[mixins]]
+config="ascetic.mixins.json"
+
+[[accessTransformers]]
+file="META-INF/accesstransformer.cfg"
+
+[[dependencies.ascetic]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1.252,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.ascetic]]
+    modId="zeta"
+    type="required"
+    versionRange="[${zeta_ver},1.2)"
+    ordering="AFTER"
+    side="BOTH"
