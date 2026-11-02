@@ -28,18 +28,12 @@ public class ChunkGeneratorMixin {
 
 	@Inject(method = "tryGenerateStructure", at = @At("HEAD"), cancellable = true)
 	public void tryGenerateStructure(StructureSet.StructureSelectionEntry structureSelectionEntry, StructureManager structureManager, RegistryAccess registryAccess, RandomState random, StructureTemplateManager structureTemplateManager, long seed, ChunkAccess chunk, ChunkPos chunkPos, SectionPos sectionPos, CallbackInfoReturnable<Boolean> cbi) {
-		if(!NoStructuresModule.shouldStructureSpawn()) {
-			cbi.setReturnValue(false);
-			cbi.cancel();
-		}
+		NoStructuresModule.nix(cbi, false);
 	}
 
 	@Inject(method = "findNearestMapStructure", at = @At("HEAD"), cancellable = true)
 	public void findNearestMapStructure(ServerLevel level, HolderSet<Structure> structure, BlockPos pos, int searchRadius, boolean skipKnownStructures, CallbackInfoReturnable<Pair<BlockPos, Holder<Structure>>> cbi) {
-		if(!NoStructuresModule.shouldStructureSpawn()) {
-			cbi.setReturnValue(null);
-			cbi.cancel();
-		}
+		NoStructuresModule.nix(cbi, null);
 	}
 
 }

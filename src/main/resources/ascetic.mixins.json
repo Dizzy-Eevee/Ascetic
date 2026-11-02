@@ -5,7 +5,9 @@
   "refmap": "ascetic.mixins.refmap.json",
   "package": "org.violetmoon.ascetic.mixin",
   "mixins": [
-    "ChunkGeneratorMixin"
+    "ChunkGeneratorMixin",
+	"DesertWellFeatureMixin",
+	"MonsterRoomFeatureMixin"
   ],
   "client": [
    
