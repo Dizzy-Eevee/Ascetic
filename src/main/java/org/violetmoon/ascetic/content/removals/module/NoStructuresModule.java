@@ -16,6 +16,10 @@ public class NoStructuresModule extends ZetaModule {
 	@Config public static boolean alsoDisableWells = true;
 	@Config public static boolean alsoDisableMonsterRooms = true;
 	
+	public NoStructuresModule() {
+		// TODO remove stuff from ItemRemovalModule
+	}
+	
 	@LoadEvent
 	public final void configChanged(ZConfigChanged event) {
 		staticEnabled = isEnabled();

@@ -8,22 +8,36 @@ import org.violetmoon.zeta.event.play.entity.ZEntityJoinLevel;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
-import net.minecraft.core.BlockPos;
+import com.google.common.collect.Lists;
+
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.OreFeatures;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 
 @ZetaLoadModule(category = Ascetic.MODULE_REMOVALS)
-public class NoVillagers extends ZetaModule {
+public class NoVillagersModule extends ZetaModule {
 
 	@Config public static boolean alsoDisableEmeralds = true;
 
+	public NoVillagersModule() {
+		ItemRemovalModule.addModuleRemovals(this, null,
+				Items.VILLAGER_SPAWN_EGG,
+				Items.ZOMBIE_VILLAGER_SPAWN_EGG
+		);
+		
+		ItemRemovalModule.addModuleRemovals(this, () -> alsoDisableEmeralds,
+				Items.EMERALD,
+				Items.EMERALD_BLOCK,
+				Items.EMERALD_ORE,
+				Items.DEEPSLATE_EMERALD_ORE
+		);
+	}
+	
 	@PlayEvent
 	public void onSpawn(ZEntityJoinLevel event) {
 		Entity e = event.getEntity();
