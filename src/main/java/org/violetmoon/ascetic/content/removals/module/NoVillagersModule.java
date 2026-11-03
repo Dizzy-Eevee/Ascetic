@@ -12,7 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.OreFeatures;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.ZombieVillager;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
@@ -25,7 +25,9 @@ public class NoVillagersModule extends ZetaModule {
 	public NoVillagersModule() {
 		CreativeRemovalModule.addModuleRemovals(this, null,
 				Items.VILLAGER_SPAWN_EGG,
-				Items.ZOMBIE_VILLAGER_SPAWN_EGG
+				Items.ZOMBIE_VILLAGER_SPAWN_EGG,
+				Items.WANDERING_TRADER_SPAWN_EGG,
+				Items.GLOBE_BANNER_PATTERN
 		);
 		
 		CreativeRemovalModule.addModuleRemovals(this, () -> alsoDisableEmeralds,
@@ -39,7 +41,7 @@ public class NoVillagersModule extends ZetaModule {
 	@PlayEvent
 	public void onSpawn(ZEntityJoinLevel event) {
 		Entity e = event.getEntity();
-		if(e instanceof Villager || e instanceof ZombieVillager)
+		if(e instanceof AbstractVillager || e instanceof ZombieVillager)
 			event.cancel();
 	}
 	

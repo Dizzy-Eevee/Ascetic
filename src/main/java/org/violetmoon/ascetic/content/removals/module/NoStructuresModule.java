@@ -8,6 +8,8 @@ import org.violetmoon.zeta.event.load.ZConfigChanged;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
+import net.minecraft.world.item.Items;
+
 @ZetaLoadModule(category = Ascetic.MODULE_REMOVALS)
 public class NoStructuresModule extends ZetaModule {
 
@@ -17,7 +19,196 @@ public class NoStructuresModule extends ZetaModule {
 	@Config public static boolean alsoDisableMonsterRooms = true;
 	
 	public NoStructuresModule() {
-		// TODO remove stuff from ItemRemovalModule
+		CreativeRemovalModule.addModuleRemovals(this, null,
+				// End Dimension Items
+				Items.END_STONE,
+				Items.END_STONE_BRICKS,
+				Items.END_STONE_BRICK_STAIRS,
+				Items.END_STONE_BRICK_SLAB,
+				Items.END_STONE_BRICK_WALL,
+				Items.PURPUR_BLOCK,
+				Items.PURPUR_PILLAR,
+				Items.PURPUR_STAIRS,
+				Items.PURPUR_SLAB,
+				Items.END_CRYSTAL,
+				Items.SHULKER_SHELL,
+				Items.SHULKER_SPAWN_EGG,
+				Items.SHULKER_BOX,
+				Items.BLACK_SHULKER_BOX,
+				Items.BLUE_SHULKER_BOX,
+				Items.BROWN_SHULKER_BOX,
+				Items.CYAN_SHULKER_BOX,
+				Items.GRAY_SHULKER_BOX,
+				Items.GREEN_SHULKER_BOX,
+				Items.LIGHT_BLUE_SHULKER_BOX,
+				Items.LIGHT_GRAY_SHULKER_BOX,
+				Items.LIME_SHULKER_BOX,
+				Items.MAGENTA_SHULKER_BOX,
+				Items.ORANGE_SHULKER_BOX,
+				Items.PINK_SHULKER_BOX,
+				Items.PURPLE_SHULKER_BOX,
+				Items.RED_SHULKER_BOX,
+				Items.YELLOW_SHULKER_BOX,
+				Items.WHITE_SHULKER_BOX,
+				Items.END_ROD,
+				Items.DRAGON_BREATH,
+				Items.DRAGON_EGG,
+				Items.DRAGON_HEAD,
+				Items.ENDER_DRAGON_SPAWN_EGG,
+				Items.ELYTRA,
+				Items.CHORUS_FLOWER,
+				Items.CHORUS_FRUIT,
+				Items.CHORUS_PLANT,
+				Items.POPPED_CHORUS_FRUIT,
+				
+				// Ocean Monument Items
+				Items.SEA_LANTERN,
+				Items.PRISMARINE,
+				Items.PRISMARINE_BRICK_SLAB,
+				Items.PRISMARINE_BRICK_STAIRS,
+				Items.PRISMARINE_BRICKS,
+				Items.PRISMARINE_CRYSTALS,
+				Items.PRISMARINE_SHARD,
+				Items.PRISMARINE_SLAB,
+				Items.PRISMARINE_STAIRS,
+				Items.PRISMARINE_WALL,
+				Items.DARK_PRISMARINE,
+				Items.DARK_PRISMARINE_SLAB,
+				Items.DARK_PRISMARINE_STAIRS,
+				Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.SPONGE,
+				Items.WET_SPONGE,
+				
+				// Archaeology Items
+				Items.SUSPICIOUS_SAND,
+				Items.SUSPICIOUS_GRAVEL,
+				Items.SNIFFER_EGG,
+				Items.SNIFFER_SPAWN_EGG,
+				Items.TORCHFLOWER,
+				Items.TORCHFLOWER_SEEDS,
+				Items.PITCHER_PLANT,
+				Items.PITCHER_POD,
+				
+				// Pottery Sherds
+				Items.ARCHER_POTTERY_SHERD,
+				Items.MINER_POTTERY_SHERD,
+				Items.PRIZE_POTTERY_SHERD,
+				Items.SKULL_POTTERY_SHERD,
+				Items.ARMS_UP_POTTERY_SHERD,
+				Items.BREWER_POTTERY_SHERD,
+				Items.ANGLER_POTTERY_SHERD,
+				Items.SHELTER_POTTERY_SHERD,
+				Items.SNORT_POTTERY_SHERD,
+				Items.BLADE_POTTERY_SHERD,
+				Items.EXPLORER_POTTERY_SHERD,
+				Items.MOURNER_POTTERY_SHERD,
+				Items.PLENTY_POTTERY_SHERD,
+				Items.BURN_POTTERY_SHERD,
+				Items.DANGER_POTTERY_SHERD,
+				Items.FRIEND_POTTERY_SHERD,
+				Items.HEART_POTTERY_SHERD,
+				Items.HEARTBREAK_POTTERY_SHERD,
+				Items.HOWL_POTTERY_SHERD,
+				Items.SHEAF_POTTERY_SHERD,
+				Items.SCRAPE_POTTERY_SHERD,
+				Items.FLOW_POTTERY_SHERD,
+				Items.GUSTER_POTTERY_SHERD,
+				
+				// Armor Trims
+				Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE,
+				
+				// Bastion Remnant
+				Items.MUSIC_DISC_PIGSTEP,
+				Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE,
+				Items.PIGLIN_BANNER_PATTERN,
+				Items.GILDED_BLACKSTONE,
+
+				// All Netherite Items (as Upgrade isn't available)
+				Items.NETHERITE_SHOVEL,
+				Items.NETHERITE_PICKAXE,
+				Items.NETHERITE_AXE,
+				Items.NETHERITE_HOE,
+				Items.NETHERITE_SWORD,
+				Items.NETHERITE_HELMET,
+				Items.NETHERITE_CHESTPLATE,
+				Items.NETHERITE_LEGGINGS,
+				Items.NETHERITE_BOOTS,
+				
+				// Nether Fortress
+				Items.BEACON,
+				Items.WITHER_ROSE,
+				Items.WITHER_SKELETON_SKULL,
+				Items.WITHER_SKELETON_SPAWN_EGG,
+				Items.WITHER_SPAWN_EGG,
+				Items.NETHER_STAR,
+				Items.BLAZE_POWDER,
+				Items.BLAZE_ROD,
+				Items.BLAZE_SPAWN_EGG,
+				Items.NETHER_WART,
+				Items.BREWING_STAND, // also igloo
+				Items.LINGERING_POTION, // potion and splash potion are in piglin bartering
+				Items.TIPPED_ARROW,
+				Items.ENDER_EYE,
+				Items.END_PORTAL_FRAME,
+				Items.ENDER_CHEST,
+				Items.SKULL_BANNER_PATTERN,
+				
+				// Trial Chamber
+				Items.VAULT,
+				Items.BREEZE_ROD,
+				Items.BREEZE_SPAWN_EGG,
+				Items.WIND_CHARGE,
+				Items.MUSIC_DISC_RELIC,
+				Items.MUSIC_DISC_PRECIPICE,
+				Items.MUSIC_DISC_CREATOR,
+				Items.MUSIC_DISC_CREATOR_MUSIC_BOX,
+				Items.MACE,
+				Items.HEAVY_CORE,
+				Items.FLOW_BANNER_PATTERN,
+				Items.GUSTER_BANNER_PATTERN,
+				Items.OMINOUS_TRIAL_KEY,
+				Items.TRIAL_KEY,
+				Items.TRIAL_SPAWNER,
+				
+				// Ancient City
+				Items.RECOVERY_COMPASS,
+				Items.MUSIC_DISC_5,
+				Items.ECHO_SHARD,
+				Items.DISC_FRAGMENT_5,
+				
+				// Other Structures
+				Items.HEART_OF_THE_SEA,
+				Items.CONDUIT,
+				Items.MUSIC_DISC_OTHERSIDE,
+				Items.SPAWNER,
+				Items.ENCHANTED_GOLDEN_APPLE,
+				Items.IRON_HORSE_ARMOR,
+				Items.GOLDEN_HORSE_ARMOR,
+				Items.DIAMOND_HORSE_ARMOR,
+				Items.TOTEM_OF_UNDYING,
+				Items.MOJANG_BANNER_PATTERN
+		);
+		
+		CreativeRemovalModule.addModuleRemovals(this, () -> Ascetic.ZETA.modules.isEnabled(NoVillagersModule.class),
+				Items.BELL,
+				Items.EXPERIENCE_BOTTLE
+		);
 	}
 	
 	@LoadEvent
