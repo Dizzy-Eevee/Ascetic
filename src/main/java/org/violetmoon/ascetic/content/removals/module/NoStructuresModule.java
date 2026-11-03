@@ -163,7 +163,6 @@ public class NoStructuresModule extends ZetaModule {
 				Items.NETHER_WART,
 				Items.BREWING_STAND, // also igloo
 				Items.LINGERING_POTION, // potion and splash potion are in piglin bartering
-				Items.TIPPED_ARROW,
 				Items.ENDER_EYE,
 				Items.END_PORTAL_FRAME,
 				Items.ENDER_CHEST,
@@ -207,7 +206,8 @@ public class NoStructuresModule extends ZetaModule {
 		
 		CreativeRemovalModule.addModuleRemovals(this, () -> Ascetic.ZETA.modules.isEnabled(NoVillagersModule.class),
 				Items.BELL,
-				Items.EXPERIENCE_BOTTLE
+				Items.EXPERIENCE_BOTTLE,
+				Items.TIPPED_ARROW
 		);
 	}
 	
