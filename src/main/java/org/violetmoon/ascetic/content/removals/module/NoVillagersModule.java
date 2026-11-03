@@ -8,8 +8,6 @@ import org.violetmoon.zeta.event.play.entity.ZEntityJoinLevel;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
-import com.google.common.collect.Lists;
-
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.OreFeatures;
 import net.minecraft.world.entity.Entity;
@@ -25,12 +23,12 @@ public class NoVillagersModule extends ZetaModule {
 	@Config public static boolean alsoDisableEmeralds = true;
 
 	public NoVillagersModule() {
-		ItemRemovalModule.addModuleRemovals(this, null,
+		CreativeRemovalModule.addModuleRemovals(this, null,
 				Items.VILLAGER_SPAWN_EGG,
 				Items.ZOMBIE_VILLAGER_SPAWN_EGG
 		);
 		
-		ItemRemovalModule.addModuleRemovals(this, () -> alsoDisableEmeralds,
+		CreativeRemovalModule.addModuleRemovals(this, () -> alsoDisableEmeralds,
 				Items.EMERALD,
 				Items.EMERALD_BLOCK,
 				Items.EMERALD_ORE,

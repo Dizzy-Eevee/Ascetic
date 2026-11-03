@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.violetmoon.ascetic.content.removals.module.ItemRemovalModule;
+import org.violetmoon.ascetic.content.removals.module.CreativeRemovalModule;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
@@ -16,7 +16,7 @@ public class CreativeModeInventoryScreenMixin {
 
 	@ModifyExpressionValue(method = "refreshSearchResults", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/searchtree/SearchTree;search(Ljava/lang/String;)Ljava/util/List;"))
 	public List<ItemStack> modifySearch(List<ItemStack> og) {
-		return ItemRemovalModule.updateCreativeSearch(og);
+		return CreativeRemovalModule.updateCreativeSearch(og);
 	}
 
 }

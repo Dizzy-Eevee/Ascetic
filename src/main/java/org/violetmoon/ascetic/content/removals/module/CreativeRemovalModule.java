@@ -25,7 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.CreativeModeTabRegistry;
 
 @ZetaLoadModule(category = Ascetic.MODULE_REMOVALS)
-public class ItemRemovalModule extends ZetaModule {
+public class CreativeRemovalModule extends ZetaModule {
 
 	@Config public static boolean removeFromCreative = true;
 	@Config public static boolean removeFromLootTables = true;
@@ -42,7 +42,6 @@ public class ItemRemovalModule extends ZetaModule {
 	private static List<ModuleRemovals> moduleRemovals = new ArrayList<>();
 	
 	private static List<Item> removeFromCreativeItems = null;
-	private static List<Item> removeFromLootTableItems = null;
 	
 	private static boolean staticEnabled = false;
 	private static boolean tabsDirty = false;
@@ -53,7 +52,6 @@ public class ItemRemovalModule extends ZetaModule {
 		// TODO load tags here
 		
 		removeFromCreativeItems = new ArrayList<>();
-		removeFromLootTableItems = new ArrayList<>();
 		
 		if(allowCrossModuleSignals)
 			processModuleRemovals();
@@ -69,7 +67,7 @@ public class ItemRemovalModule extends ZetaModule {
 		if(!staticEnabled || !removeFromCreative)
 			return og;
 		
-		og.removeIf(ItemRemovalModule::isFilteredStack);
+		og.removeIf(CreativeRemovalModule::isFilteredStack);
 		return og;
 	}
 	
@@ -79,7 +77,7 @@ public class ItemRemovalModule extends ZetaModule {
 			return false;
 		
 		List<CreativeModeTab> tabs = CreativeModeTabRegistry.getSortedCreativeModeTabs();
-		tabs.forEach(ItemRemovalModule::updateCreativeTab);
+		tabs.forEach(CreativeRemovalModule::updateCreativeTab);
 		
 		updateCreativeTab(search);
 		
@@ -87,7 +85,7 @@ public class ItemRemovalModule extends ZetaModule {
 	}
 	
 	private static void updateCreativeTab(CreativeModeTab tab) {
-		tab.getDisplayItems().removeIf(ItemRemovalModule::isFilteredStack);
+		tab.getDisplayItems().removeIf(CreativeRemovalModule::isFilteredStack);
 	}
 	
 	private static boolean isFilteredStack(ItemStack stack) {
@@ -96,10 +94,8 @@ public class ItemRemovalModule extends ZetaModule {
 	
 	private static void processModuleRemovals() {
 		for(ModuleRemovals mr : moduleRemovals)
-			if(mr.guard().get()) {
+			if(mr.guard().get())
 				removeFromCreativeItems.addAll(mr.creative());
-				removeFromLootTableItems.addAll(mr.lootTable());
-			}
 	}
 	
 	public static void addModuleRemovals(ZetaModule source, @Nullable Supplier<Boolean> guard, List<Item> creative, List<Item> lootTable) {
