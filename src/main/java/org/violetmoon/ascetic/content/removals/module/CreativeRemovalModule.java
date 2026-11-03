@@ -2,7 +2,6 @@ package org.violetmoon.ascetic.content.removals.module;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
@@ -39,8 +38,9 @@ public class CreativeRemovalModule extends ZetaModule {
 	@Config(description = "Set this to an item tag resource location to have the items in that tag be removed from loot tables. Not set by default and must be provided by a data pack.")
 	public static String lootTableRemoveTag = "";
 	
-	private static List<ModuleRemovals> moduleRemovals = new ArrayList<>();
-	
+	private static List<GuardedItemSet> moduleRemovals = new ArrayList<>();
+	private static List<GuardedItemSet> moduleSafeguards = new ArrayList<>();
+
 	private static List<Item> removeFromCreativeItems = null;
 	
 	private static boolean staticEnabled = false;
@@ -49,7 +49,7 @@ public class CreativeRemovalModule extends ZetaModule {
 	@LoadEvent
 	public void configChanged(ZConfigChanged event) {
 		staticEnabled = isEnabled();
-		// TODO load tags here
+		// TODO allow safeguarding and removing from tags
 		
 		removeFromCreativeItems = new ArrayList<>();
 		
@@ -93,29 +93,32 @@ public class CreativeRemovalModule extends ZetaModule {
 	}
 	
 	private static void processModuleRemovals() {
-		for(ModuleRemovals mr : moduleRemovals)
+		for(GuardedItemSet mr : moduleRemovals)
 			if(mr.guard().get())
-				removeFromCreativeItems.addAll(mr.creative());
+				removeFromCreativeItems.addAll(mr.creativeItems());
+		
+		for(GuardedItemSet ms : moduleSafeguards)
+			if(ms.guard.get())
+				removeFromCreativeItems.removeAll(ms.creativeItems());
 	}
 	
-	public static void addModuleRemovals(ZetaModule source, @Nullable Supplier<Boolean> guard, List<Item> creative, List<Item> lootTable) {
+	private static void addGuardedItemSet(ZetaModule source, @Nullable Supplier<Boolean> guard, List<GuardedItemSet> target, Item... creativeItems) {
 		Supplier<Boolean> compositeGuard = source::isEnabled;
 		if(guard != null)
 			compositeGuard = () -> source.isEnabled() && guard.get();
 		
-		ModuleRemovals mr = new ModuleRemovals(compositeGuard,
-				Optional.ofNullable(creative).orElse(new ArrayList<>(0)),
-				Optional.ofNullable(lootTable).orElse(new ArrayList<>(0))
-		);
-		
-		moduleRemovals.add(mr);	
+		GuardedItemSet mr = new GuardedItemSet(compositeGuard, Lists.newArrayList(creativeItems));
+		target.add(mr);	
 	}
 	
-	public static void addModuleRemovals(ZetaModule source, @Nullable Supplier<Boolean> guard, Item... creativeAndLootTable) {
-		List<Item> list = Lists.newArrayList(creativeAndLootTable);
-		addModuleRemovals(source, guard, list, list);
+	public static void addModuleRemovals(ZetaModule source, @Nullable Supplier<Boolean> guard, Item... creativeItems) {
+		addGuardedItemSet(source, guard, moduleRemovals, creativeItems);
 	}
 	
-	public static record ModuleRemovals(Supplier<Boolean> guard, List<Item> creative, List<Item> lootTable) {}
+	public static void addModuleSafeguards(ZetaModule source, @Nullable Supplier<Boolean> guard, Item... creativeItems) {
+		addGuardedItemSet(source, guard, moduleSafeguards, creativeItems);
+	}
+	
+	public static record GuardedItemSet(Supplier<Boolean> guard, List<Item> creativeItems) {}
 	
 }
