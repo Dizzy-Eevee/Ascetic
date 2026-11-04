@@ -137,41 +137,6 @@ public class NoStructuresModule extends ZetaModule {
 				Items.SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE,
 				Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE,
 				
-				// Bastion Remnant
-				Items.MUSIC_DISC_PIGSTEP,
-				Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE,
-				Items.PIGLIN_BANNER_PATTERN,
-				Items.GILDED_BLACKSTONE,
-
-				// All Netherite Items (as Upgrade isn't available)
-				Items.NETHERITE_SHOVEL,
-				Items.NETHERITE_PICKAXE,
-				Items.NETHERITE_AXE,
-				Items.NETHERITE_HOE,
-				Items.NETHERITE_SWORD,
-				Items.NETHERITE_HELMET,
-				Items.NETHERITE_CHESTPLATE,
-				Items.NETHERITE_LEGGINGS,
-				Items.NETHERITE_BOOTS,
-				
-				// Nether Fortress
-				Items.BEACON,
-				Items.WITHER_ROSE,
-				Items.WITHER_SKELETON_SKULL,
-				Items.WITHER_SKELETON_SPAWN_EGG,
-				Items.WITHER_SPAWN_EGG,
-				Items.NETHER_STAR,
-				Items.BLAZE_POWDER,
-				Items.BLAZE_ROD,
-				Items.BLAZE_SPAWN_EGG,
-				Items.NETHER_WART,
-				Items.BREWING_STAND, // also igloo
-				Items.LINGERING_POTION, // potion and splash potion are in piglin bartering
-				Items.ENDER_EYE,
-				Items.END_PORTAL_FRAME,
-				Items.ENDER_CHEST,
-				Items.SKULL_BANNER_PATTERN,
-				
 				// Trial Chamber
 				Items.VAULT,
 				Items.BREEZE_ROD,
@@ -207,6 +172,8 @@ public class NoStructuresModule extends ZetaModule {
 				Items.TOTEM_OF_UNDYING,
 				Items.MOJANG_BANNER_PATTERN
 		);
+		
+		NoNetherModule.removeNetherStructureItems(this);
 		
 		CreativeRemovalModule.addModuleRemovals(this, () -> Ascetic.ZETA.modules.isEnabled(NoVillagersModule.class),
 				Items.BELL,
