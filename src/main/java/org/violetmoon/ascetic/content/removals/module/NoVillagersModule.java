@@ -2,17 +2,23 @@ package org.violetmoon.ascetic.content.removals.module;
 
 import org.violetmoon.ascetic.base.Ascetic;
 import org.violetmoon.zeta.config.Config;
+import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
 import org.violetmoon.zeta.event.load.ZAddReloadListener;
+import org.violetmoon.zeta.event.load.ZConfigChanged;
 import org.violetmoon.zeta.event.play.entity.ZEntityJoinLevel;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.OreFeatures;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
@@ -21,7 +27,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguratio
 public class NoVillagersModule extends ZetaModule {
 
 	@Config public static boolean alsoDisableEmeralds = true;
+	@Config public static String foxEmeraldReplacement = "minecraft:diamond";
 
+	private static boolean staticEnabled;
+	
 	public NoVillagersModule() {
 		CreativeRemovalModule.addModuleRemovals(this, null,
 				Items.VILLAGER_SPAWN_EGG,
@@ -36,6 +45,11 @@ public class NoVillagersModule extends ZetaModule {
 				Items.EMERALD_ORE,
 				Items.DEEPSLATE_EMERALD_ORE
 		);
+	}
+	
+	@LoadEvent
+	public void configChanged(ZConfigChanged event) {
+		staticEnabled = isEnabled();
 	}
 	
 	@PlayEvent
@@ -57,6 +71,17 @@ public class NoVillagersModule extends ZetaModule {
 
 		if(isEnabled() && alsoDisableEmeralds)
 			oreConfig.size = 0;
+	}
+	
+	public static ItemStack replaceFoxItem(ItemStack og) {
+		if(!staticEnabled || !alsoDisableEmeralds || og.getItem() != Items.EMERALD)
+			return og;
+		
+		Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(foxEmeraldReplacement));
+		if(item != null)
+			return new ItemStack(item);
+
+		return og;
 	}
 	
 }

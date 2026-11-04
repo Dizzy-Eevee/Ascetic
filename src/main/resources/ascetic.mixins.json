@@ -10,7 +10,8 @@
 	"MonsterRoomFeatureMixin",
 	"CreativeModeInventoryScreenMixin",
 	"AnvilMenuMixin",
-	"ComposterBlockMixin"
+	"ComposterBlockMixin",
+	"FoxMixin"
   ],
   "client": [
    "client.AbstractContainerScreenMixin"
