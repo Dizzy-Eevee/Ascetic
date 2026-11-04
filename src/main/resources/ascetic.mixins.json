@@ -11,7 +11,8 @@
 	"CreativeModeInventoryScreenMixin",
 	"AnvilMenuMixin",
 	"ComposterBlockMixin",
-	"FoxMixin"
+	"FoxMixin",
+	"PortalShapeMixin"
   ],
   "client": [
    "client.AbstractContainerScreenMixin"
