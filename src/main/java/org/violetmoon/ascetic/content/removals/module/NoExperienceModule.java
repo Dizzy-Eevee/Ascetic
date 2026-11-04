@@ -19,10 +19,22 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 @ZetaLoadModule(category = Ascetic.MODULE_REMOVALS)
-public class NoEXPModule extends ZetaModule {
+public class NoExperienceModule extends ZetaModule {
+	
+	public NoExperienceModule() {
+		CreativeRemovalModule.addModuleRemovals(this, null,
+				Items.ENCHANTING_TABLE,
+				Items.ENCHANTED_BOOK
+		);
+	}
+	
+	// TODO: completely remove all enchants from everything
+	// TODO: rename text in grindstone
+	// TODO: remove exp use in anvil
 	
 	@PlayEvent
 	public void onSpawn(ZEntityJoinLevel event) {
@@ -38,7 +50,7 @@ public class NoEXPModule extends ZetaModule {
 	}
 	
 	@ZetaLoadModule(clientReplacement = true)
-	public static class Client extends NoEXPModule {
+	public static class Client extends NoExperienceModule {
 		
 		private static List<ResourceLocation> EXP_ELEMENTS = Lists.newArrayList(
 				VanillaGuiLayers.EXPERIENCE_BAR, 
