@@ -1,0 +1,94 @@
+package org.violetmoon.ascetic.content.removals.module;
+
+import java.util.List;
+
+import org.violetmoon.ascetic.base.Ascetic;
+import org.violetmoon.zeta.client.event.play.ZRenderGuiOverlay;
+import org.violetmoon.zeta.event.bus.PlayEvent;
+import org.violetmoon.zeta.event.play.entity.ZEntityJoinLevel;
+import org.violetmoon.zeta.event.play.entity.player.ZPlayerTick;
+import org.violetmoon.zeta.module.ZetaLoadModule;
+import org.violetmoon.zeta.module.ZetaModule;
+
+import com.google.common.collect.Lists;
+import com.mojang.blaze3d.vertex.PoseStack;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+
+@ZetaLoadModule(category = Ascetic.MODULE_REMOVALS)
+public class NoEXPModule extends ZetaModule {
+	
+	@PlayEvent
+	public void onSpawn(ZEntityJoinLevel event) {
+		Entity e = event.getEntity();
+		if(e instanceof ExperienceOrb)
+			event.cancel();
+	}
+	
+	@PlayEvent
+	public void onPlayerTick(ZPlayerTick.Start event) {
+		event.getPlayer().experienceLevel = 0;
+		event.getPlayer().experienceProgress= 0;
+	}
+	
+	@ZetaLoadModule(clientReplacement = true)
+	public static class Client extends NoEXPModule {
+		
+		private static List<ResourceLocation> EXP_ELEMENTS = Lists.newArrayList(
+				VanillaGuiLayers.EXPERIENCE_BAR, 
+				VanillaGuiLayers.EXPERIENCE_LEVEL
+		);
+		
+		private static List<ResourceLocation> ELEMENTS_ABOVE_EXP = Lists.newArrayList(
+				VanillaGuiLayers.PLAYER_HEALTH,
+				VanillaGuiLayers.ARMOR_LEVEL,
+				VanillaGuiLayers.FOOD_LEVEL,
+				VanillaGuiLayers.VEHICLE_HEALTH,
+				VanillaGuiLayers.AIR_LEVEL,
+				VanillaGuiLayers.SELECTED_ITEM_NAME
+		);
+		
+		private boolean moved = false;
+		
+		@PlayEvent
+		public void renderGuiOverlay(ZRenderGuiOverlay.Pre event) {
+			int offset = 0;
+			
+			ResourceLocation layer = event.getLayerName();
+			
+			if(EXP_ELEMENTS.contains(layer))
+				offset = 100000; // hide below screen lol
+			
+			else if(ELEMENTS_ABOVE_EXP.contains(layer)) {
+				Player player = Minecraft.getInstance().player;
+				Entity vehicle = player.getVehicle();
+				if(!(vehicle instanceof Horse horse && horse.isTamed()))
+					offset = 6; // offset other elements only if not rendering jump bar
+			}
+			
+			if(offset != 0) {
+				PoseStack pose = event.getGuiGraphics().pose();
+				pose.pushPose();
+				pose.translate(0, offset, 0);
+				
+				moved = true;
+			}
+		}
+		
+		@PlayEvent
+		public void renderGuiOverlay(ZRenderGuiOverlay.Post event) {
+			if(moved) {
+				event.getGuiGraphics().pose().popPose();
+				moved = false;
+			}
+		}
+		
+	}
+	
+}
