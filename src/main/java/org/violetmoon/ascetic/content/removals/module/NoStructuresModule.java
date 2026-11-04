@@ -4,10 +4,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.violetmoon.ascetic.base.Ascetic;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.event.bus.LoadEvent;
+import org.violetmoon.zeta.event.bus.PlayEvent;
 import org.violetmoon.zeta.event.load.ZConfigChanged;
+import org.violetmoon.zeta.event.play.entity.living.ZLivingDrops;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
+import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.item.Items;
 
 @ZetaLoadModule(category = Ascetic.MODULE_REMOVALS)
@@ -17,6 +20,7 @@ public class NoStructuresModule extends ZetaModule {
 	
 	@Config public static boolean alsoDisableWells = true;
 	@Config public static boolean alsoDisableMonsterRooms = true;
+	@Config public static boolean preventWitchPotionDropping = true;
 	
 	public NoStructuresModule() {
 		CreativeRemovalModule.addModuleRemovals(this, null,
@@ -212,8 +216,14 @@ public class NoStructuresModule extends ZetaModule {
 	}
 	
 	@LoadEvent
-	public final void configChanged(ZConfigChanged event) {
+	public void configChanged(ZConfigChanged event) {
 		staticEnabled = isEnabled();
+	}
+	
+	@PlayEvent
+	public void onDrops(ZLivingDrops event) {
+		if(preventWitchPotionDropping && event.getEntity() instanceof Witch)
+			event.getDrops().removeIf(e -> e.getItem().getItem() == Items.POTION);
 	}
 	
 	// from ChunkGeneratorMixin
