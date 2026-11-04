@@ -42,8 +42,6 @@ public class NoExperienceModule extends ZetaModule {
 		);
 	}
 	
-	// TODO: remove exp use in anvil
-	
 	@LoadEvent
 	public void configChanged(ZConfigChanged event) {
 		staticEnabled = isEnabled();
@@ -72,6 +70,18 @@ public class NoExperienceModule extends ZetaModule {
 	public void onPlayerTick(ZPlayerTick.Start event) {
 		event.getPlayer().experienceLevel = 0;
 		event.getPlayer().experienceProgress= 0;
+	}
+	
+	public static boolean canPickupFromAnvil(boolean og) {
+		if(staticEnabled)
+			return true;
+		return og;
+	}
+	
+	public static int getAnvilDisplayedCost(int og) {
+		if(staticEnabled)
+			return 0;
+		return og;
 	}
 	
 	@ZetaLoadModule(clientReplacement = true)

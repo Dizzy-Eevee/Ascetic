@@ -89,7 +89,7 @@ public class CreativeRemovalModule extends ZetaModule {
 	}
 	
 	private static boolean isFilteredStack(ItemStack stack) {
-		return removeFromCreativeItems.contains(stack.getItem());
+		return stack != null && removeFromCreativeItems.contains(stack.getItem());
 	}
 	
 	private static void processModuleRemovals() {
