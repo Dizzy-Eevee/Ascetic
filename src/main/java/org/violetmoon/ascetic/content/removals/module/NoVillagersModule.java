@@ -36,7 +36,9 @@ public class NoVillagersModule extends ZetaModule {
 				Items.VILLAGER_SPAWN_EGG,
 				Items.ZOMBIE_VILLAGER_SPAWN_EGG,
 				Items.WANDERING_TRADER_SPAWN_EGG,
-				Items.GLOBE_BANNER_PATTERN
+				Items.GLOBE_BANNER_PATTERN,
+				Items.IRON_GOLEM_SPAWN_EGG,
+				Items.TRADER_LLAMA_SPAWN_EGG
 		);
 		
 		CreativeRemovalModule.addModuleRemovals(this, () -> alsoDisableEmeralds,

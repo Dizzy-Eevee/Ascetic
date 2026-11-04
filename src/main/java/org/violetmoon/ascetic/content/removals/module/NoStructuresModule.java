@@ -82,6 +82,8 @@ public class NoStructuresModule extends ZetaModule {
 				Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE,
 				Items.SPONGE,
 				Items.WET_SPONGE,
+				Items.GUARDIAN_SPAWN_EGG,
+				Items.ELDER_GUARDIAN_SPAWN_EGG,
 				
 				// Archaeology Items
 				Items.SUSPICIOUS_SAND,
@@ -159,6 +161,8 @@ public class NoStructuresModule extends ZetaModule {
 				Items.MUSIC_DISC_5,
 				Items.ECHO_SHARD,
 				Items.DISC_FRAGMENT_5,
+				Items.REINFORCED_DEEPSLATE,
+				Items.WARDEN_SPAWN_EGG,
 				
 				// Other Structures
 				Items.HEART_OF_THE_SEA,
@@ -182,7 +186,8 @@ public class NoStructuresModule extends ZetaModule {
 				Items.RAVAGER_SPAWN_EGG,
 				Items.EVOKER_SPAWN_EGG,
 				Items.ALLAY_SPAWN_EGG,
-				Items.VINDICATOR_SPAWN_EGG
+				Items.VINDICATOR_SPAWN_EGG,
+				Items.VEX_SPAWN_EGG
 		);
 		
 		CreativeRemovalModule.addModuleRemovals(this, () -> Ascetic.ZETA.modules.isEnabled(NoPatrolsModule.class),
