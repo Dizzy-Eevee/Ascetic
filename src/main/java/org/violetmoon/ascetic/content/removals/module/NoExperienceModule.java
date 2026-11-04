@@ -4,8 +4,11 @@ import java.util.List;
 
 import org.violetmoon.ascetic.base.Ascetic;
 import org.violetmoon.zeta.client.event.play.ZRenderGuiOverlay;
+import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
+import org.violetmoon.zeta.event.load.ZConfigChanged;
 import org.violetmoon.zeta.event.play.entity.ZEntityJoinLevel;
+import org.violetmoon.zeta.event.play.entity.living.ZLivingTick;
 import org.violetmoon.zeta.event.play.entity.player.ZPlayerTick;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
@@ -14,16 +17,23 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 @ZetaLoadModule(category = Ascetic.MODULE_REMOVALS)
 public class NoExperienceModule extends ZetaModule {
+	
+	public static boolean staticEnabled;
 	
 	public NoExperienceModule() {
 		CreativeRemovalModule.addModuleRemovals(this, null,
@@ -32,15 +42,30 @@ public class NoExperienceModule extends ZetaModule {
 		);
 	}
 	
-	// TODO: completely remove all enchants from everything
-	// TODO: rename text in grindstone
 	// TODO: remove exp use in anvil
+	
+	@LoadEvent
+	public void configChanged(ZConfigChanged event) {
+		staticEnabled = isEnabled();
+	}
 	
 	@PlayEvent
 	public void onSpawn(ZEntityJoinLevel event) {
 		Entity e = event.getEntity();
 		if(e instanceof ExperienceOrb)
 			event.cancel();
+	}
+	
+	@PlayEvent
+	public void livingTick(ZLivingTick event) {
+		if(event.getEntity() instanceof LivingEntity living)
+			for(EquipmentSlot s : EquipmentSlot.values())
+				disenchant(living.getItemBySlot(s));
+	}
+	
+	private void disenchant(ItemStack stack) {
+		if(stack != null && !stack.isEmpty() && stack.isEnchanted())
+			EnchantmentHelper.updateEnchantments(stack, list -> list.removeIf(e -> true));
 	}
 	
 	@PlayEvent
@@ -51,6 +76,8 @@ public class NoExperienceModule extends ZetaModule {
 	
 	@ZetaLoadModule(clientReplacement = true)
 	public static class Client extends NoExperienceModule {
+		
+		public static Component GRINDSTONE_TITLE = Component.translatable("ascetic.gui.grindstone");
 		
 		private static List<ResourceLocation> EXP_ELEMENTS = Lists.newArrayList(
 				VanillaGuiLayers.EXPERIENCE_BAR, 
@@ -99,6 +126,12 @@ public class NoExperienceModule extends ZetaModule {
 				event.getGuiGraphics().pose().popPose();
 				moved = false;
 			}
+		}
+		
+		public static Component getGrindstoneTitle(Component og) {
+			if(staticEnabled)
+				return GRINDSTONE_TITLE;
+			return og;
 		}
 		
 	}
