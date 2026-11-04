@@ -211,7 +211,16 @@ public class NoStructuresModule extends ZetaModule {
 		CreativeRemovalModule.addModuleRemovals(this, () -> Ascetic.ZETA.modules.isEnabled(NoVillagersModule.class),
 				Items.BELL,
 				Items.EXPERIENCE_BOTTLE,
-				Items.TIPPED_ARROW
+				Items.TIPPED_ARROW,
+				Items.RAVAGER_SPAWN_EGG,
+				Items.EVOKER_SPAWN_EGG,
+				Items.ALLAY_SPAWN_EGG,
+				Items.VINDICATOR_SPAWN_EGG
+		);
+		
+		CreativeRemovalModule.addModuleRemovals(this, () -> Ascetic.ZETA.modules.isEnabled(NoPatrolsModule.class),
+				Items.OMINOUS_BOTTLE,
+				Items.PILLAGER_SPAWN_EGG
 		);
 	}
 	
