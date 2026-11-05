@@ -174,7 +174,8 @@ public class NoStructuresModule extends ZetaModule {
 				Items.GOLDEN_HORSE_ARMOR,
 				Items.DIAMOND_HORSE_ARMOR,
 				Items.TOTEM_OF_UNDYING,
-				Items.MOJANG_BANNER_PATTERN
+				Items.MOJANG_BANNER_PATTERN,
+				Items.CAVE_SPIDER_SPAWN_EGG
 		);
 		
 		NoNetherModule.removeNetherStructureItems(this);
