@@ -69,7 +69,7 @@ public class NewHungerSystemModule extends ZetaModule {
 				targetSaturation = 0F; // food bar moves to signify healing hasn't started but will soon
 			
 			if(effectiveHp < maxHp) { // if the player is starving, no healing can happen
-				if(data.tickTimer % foodConsumptionDelay == 0) {
+				if(data.tickTimer % foodConsumptionDelay == 0 && food >= 1) {
 					tags.putInt(TAG_HEALTH_BANKED, banked + 1);
 					data.setFoodLevel(food - 1);
 				}
