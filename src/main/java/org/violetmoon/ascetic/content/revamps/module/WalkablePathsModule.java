@@ -13,6 +13,7 @@ import org.violetmoon.zeta.module.ZetaModule;
 
 import com.mojang.datafixers.util.Either;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -127,7 +128,7 @@ public class WalkablePathsModule extends ZetaModule {
 			if(item instanceof BlockItem bi) {
 				Block block = bi.getBlock();
 				if(block.defaultBlockState().is(pathBlocksTag))
-					event.getTooltipElements().add(Either.left(Component.translatable("ascetic.tooltip.path")));
+					event.getTooltipElements().add(1, Either.left(Component.translatable("ascetic.tooltip.path").withStyle(ChatFormatting.GRAY)));
 			}
 		}
 		
