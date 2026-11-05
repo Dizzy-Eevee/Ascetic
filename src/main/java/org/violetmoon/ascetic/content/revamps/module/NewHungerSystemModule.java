@@ -24,7 +24,7 @@ public class NewHungerSystemModule extends ZetaModule {
 	private static int foodConsumptionDelay = 10;
 	
 	@Config(description = "How many ticks does it take for one bit of pending HP to be converted into real HP") 
-	private static int pendingConversionDelay = 20;
+	private static int pendingConversionDelay = 10;
 	
 	@Config(description = "How many ticks should a player have to wait after getting hit before they can begin healing?") 
 	private static int adrenalineTimer = 100;
