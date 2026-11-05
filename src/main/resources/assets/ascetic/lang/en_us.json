@@ -1,3 +1,5 @@
 {
-	"ascetic.gui.grindstone": "Repair"
+	"ascetic.gui.grindstone": "Repair",
+	
+	"ascetic.tooltip.path": "Pathway"
 }

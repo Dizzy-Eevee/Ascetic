@@ -1,6 +1,7 @@
 package org.violetmoon.ascetic.content.revamps.module;
 
 import org.violetmoon.ascetic.base.Ascetic;
+import org.violetmoon.zeta.client.event.play.ZGatherTooltipComponents;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
@@ -10,9 +11,12 @@ import org.violetmoon.zeta.event.play.entity.living.ZLivingTick;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
+import com.mojang.datafixers.util.Either;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -21,6 +25,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -103,6 +110,23 @@ public class WalkablePathsModule extends ZetaModule {
 		double boost = (mod == null ? 0 : mod.amount());
 		
 		return og - boost;
+	}
+	
+	@ZetaLoadModule(clientReplacement = true)
+	public static class Client extends WalkablePathsModule {
+		
+		@PlayEvent
+		public void onTooltip(ZGatherTooltipComponents event) {
+			ItemStack stack = event.getItemStack();
+			Item item = stack.getItem();
+			
+			if(item instanceof BlockItem bi) {
+				Block block = bi.getBlock();
+				if(block.defaultBlockState().is(pathBlocksTag))
+					event.getTooltipElements().add(Either.left(Component.translatable("ascetic.tooltip.path")));
+			}
+		}
+		
 	}
 	
 }
