@@ -14,7 +14,7 @@ import net.minecraft.world.entity.animal.horse.AbstractHorse;
 @ZetaLoadModule(category = Ascetic.MODULE_REVAMPS)
 public class HorseSimplificationModule extends ZetaModule {
 
-	@Config public static double standardizedSpeed = 0.3;
+	@Config public static double standardizedSpeed = 0.32;
 	@Config public static double standardizedJumpHeight = 0.8;
 	@Config public static int standardizedHealth = 20;
 	

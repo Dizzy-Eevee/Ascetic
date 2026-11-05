@@ -1,0 +1,80 @@
+package org.violetmoon.ascetic.content.revamps.module;
+
+import org.violetmoon.ascetic.base.Ascetic;
+import org.violetmoon.zeta.config.Config;
+import org.violetmoon.zeta.event.bus.PlayEvent;
+import org.violetmoon.zeta.event.play.entity.living.ZLivingTick;
+import org.violetmoon.zeta.module.ZetaLoadModule;
+import org.violetmoon.zeta.module.ZetaModule;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPos.MutableBlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+@ZetaLoadModule(category = Ascetic.MODULE_REVAMPS)
+public class WalkablePathsModule extends ZetaModule {
+
+	private static final ResourceLocation ATTRIBUTE_ID = ResourceLocation.fromNamespaceAndPath("ascetic", "path_movement_modifier");
+	private static final String TAG_IS_ON_PATH = "ascetic:is_on_path";
+	
+	@Config(description = "The range at which blocks horizontally adjacent to paths also become paths") 
+	public static int bufferZone = 1;
+	
+	@Config public static double speedBoost = 0.24;
+	
+	@PlayEvent
+	public void livingTickEvent(ZLivingTick event) {
+		Entity e = event.getEntity();
+		if(!(e instanceof LivingEntity) || e.level().isClientSide)
+			return;
+		
+		LivingEntity living = (LivingEntity) e;
+		boolean path = isEntityOnPath(living);
+		applyPathModifier(living, path);
+	}
+	
+	private static boolean isEntityOnPath(LivingEntity living) {
+		BlockPos pos = living.getBlockPosBelowThatAffectsMyMovement();
+		MutableBlockPos mutable = pos.mutable();
+		Level level = living.level();
+		boolean path = false;
+
+		check: for(int x = -bufferZone; x <= bufferZone; x++)
+			for(int z = -bufferZone; z <= bufferZone; z++) {
+				mutable.set(pos.getX() + x, pos.getY(), pos.getZ() + z);
+				if(isBlockPath(level.getBlockState(mutable))) {
+					path = true;
+					break check;
+				}
+			}
+		
+		return path;
+	}
+	
+	private static void applyPathModifier(LivingEntity living, boolean onPath) {
+		CompoundTag data = living.getPersistentData();
+		boolean wasOnPath = data.getBoolean(TAG_IS_ON_PATH);
+		boolean changed = (wasOnPath != onPath);
+		
+		if(changed) {
+			double modifier = (onPath ? speedBoost : 0);
+			living.getAttribute(Attributes.MOVEMENT_SPEED).addOrReplacePermanentModifier(new AttributeModifier(ATTRIBUTE_ID, modifier, Operation.ADD_VALUE));
+			data.putBoolean(TAG_IS_ON_PATH, onPath);
+		}
+	}
+	
+	private static boolean isBlockPath(BlockState state) {
+		return state.getBlock() == Blocks.STONE_BRICKS; // TODO
+	}
+	
+	
+}
