@@ -3,12 +3,16 @@ package org.violetmoon.ascetic.content.removals.module;
 import org.violetmoon.ascetic.base.Ascetic;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.event.bus.LoadEvent;
+import org.violetmoon.zeta.event.bus.PlayEvent;
 import org.violetmoon.zeta.event.load.ZConfigChanged;
+import org.violetmoon.zeta.event.play.entity.living.ZLivingDrops;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -18,7 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class NoNetherModule extends ZetaModule {
 
 	@Config public static String portalReplaceBlock = "minecraft:netherrack";
-
+	@Config public static boolean replaceGlowstoneDropsWithGlowBerries = true;
+	
 	private static boolean staticEnabled;
 	private static BlockState portalReplaceBlockState;
 
@@ -105,6 +110,12 @@ public class NoNetherModule extends ZetaModule {
 				Items.SMOOTH_QUARTZ,
 				Items.SMOOTH_QUARTZ_SLAB,
 				Items.SMOOTH_QUARTZ_STAIRS
+		);
+		
+		CreativeRemovalModule.addModuleRemovals(this, () -> replaceGlowstoneDropsWithGlowBerries,
+				Items.GLOWSTONE,
+				Items.GLOWSTONE_DUST,
+				Items.REDSTONE_LAMP
 		);
 		
 		removeNetherStructureItems(this);
@@ -204,6 +215,16 @@ public class NoNetherModule extends ZetaModule {
 		portalReplaceBlockState = block.defaultBlockState();
 	}
 
+	@PlayEvent
+	public void onDrops(ZLivingDrops event) {
+		if(!replaceGlowstoneDropsWithGlowBerries)
+			return;
+		
+		for(ItemEntity i : event.getDrops())
+			if(i.getItem().getItem() == Items.GLOWSTONE_DUST)
+				i.setItem(new ItemStack(Items.GLOW_BERRIES, i.getItem().getCount()));
+	}
+	
 	public static BlockState getPortalBlockState(BlockState og) {
 		if(!staticEnabled)
 			return og;
