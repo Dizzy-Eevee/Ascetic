@@ -1,6 +1,7 @@
 package org.violetmoon.ascetic.content.revamps.module;
 
 import org.violetmoon.ascetic.base.Ascetic;
+import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.load.ZConfigChanged;
 import org.violetmoon.zeta.module.ZetaLoadModule;
@@ -18,6 +19,15 @@ public class NewHungerSystemModule extends ZetaModule {
 	private static final String TAG_LAST_HEALTH = Ascetic.asResource("last_health").toString();
 
 	private static boolean staticEnabled;
+	
+	@Config(description = "How many ticks does it take for one bit of food to be consumed and turned into pending HP") 
+	private static int foodConsumptionDelay = 10;
+	
+	@Config(description = "How many ticks does it take for one bit of pending HP to be converted into real HP") 
+	private static int pendingConversionDelay = 20;
+	
+	@Config(description = "How many ticks should a player have to wait after getting hit before they can begin healing?") 
+	private static int adrenalineTimer = 100;
 	
 	@LoadEvent
 	public final void configChanged(ZConfigChanged event) {
@@ -53,18 +63,18 @@ public class NewHungerSystemModule extends ZetaModule {
 		if(hp < maxHp) {
 			float effectiveHp = hp + banked;
 			int adrenaline = timestamp - lastDamage;
-			int adrenalineTimer = 60;
 			boolean underAdrenaline = adrenaline < adrenalineTimer;
-			if(underAdrenaline)
-				targetSaturation = 0F; // food bar moves while adrenaline is going
 			
-			if(effectiveHp < maxHp) {
-				if(data.tickTimer % 10 == 0 && food > 0) { // TODO config speed
+			if(banked > 0 && underAdrenaline)
+				targetSaturation = 0F; // food bar moves to signify healing hasn't started but will soon
+			
+			if(effectiveHp < maxHp) { // if the player is starving, no healing can happen
+				if(data.tickTimer % foodConsumptionDelay == 0) {
 					tags.putInt(TAG_HEALTH_BANKED, banked + 1);
 					data.setFoodLevel(food - 1);
 				}
 			} else {
-				if(!underAdrenaline && banked > 0 && data.tickTimer % 10 == 0) { // TODO config delay and speed
+				if(!underAdrenaline && banked > 0 && data.tickTimer % pendingConversionDelay == 0) {
 					tags.putInt(TAG_HEALTH_BANKED, banked - 1);
 					player.heal(1F);
 				}
@@ -75,8 +85,6 @@ public class NewHungerSystemModule extends ZetaModule {
 			tags.putInt(TAG_HEALTH_BANKED, 0);
 			tags.putFloat(TAG_LAST_HEALTH, maxHp);
 		}
-		
-		// TODO change sprint logic
 		
 		data.tickTimer++;
 		
