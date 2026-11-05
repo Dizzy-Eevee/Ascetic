@@ -1,7 +1,9 @@
 package org.violetmoon.ascetic.content.removals.module;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
@@ -10,6 +12,7 @@ import org.violetmoon.ascetic.base.Ascetic;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
+import org.violetmoon.zeta.event.load.ZCommonSetup;
 import org.violetmoon.zeta.event.load.ZConfigChanged;
 import org.violetmoon.zeta.event.play.entity.player.ZPlayerTick;
 import org.violetmoon.zeta.module.ZetaLoadModule;
@@ -18,6 +21,8 @@ import org.violetmoon.zeta.module.ZetaModule;
 import com.google.common.collect.Lists;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -32,26 +37,30 @@ public class CreativeRemovalModule extends ZetaModule {
 	@Config(description = "Allow other modules to use this module's functionality to hide/remove items that get cut by their changes.")
 	public static boolean allowCrossModuleSignals = true;
 	
-	@Config(description = "Set this to an item tag resource location to have the items in that tag be hidden from creative. Not set by default and must be provided by a data pack.")
-	public static String creativeRemoveTag = "";
-
-	@Config(description = "Set this to an item tag resource location to have the items in that tag be removed from loot tables. Not set by default and must be provided by a data pack.")
-	public static String lootTableRemoveTag = "";
-	
 	private static List<GuardedItemSet> moduleRemovals = new ArrayList<>();
 	private static List<GuardedItemSet> moduleSafeguards = new ArrayList<>();
 
-	private static List<Item> removeFromCreativeItems = null;
-	
+	private static Set<Item> removeFromCreativeItems = null;
+	private static Set<Item> safeguardInCreativeItems = null;
+
 	private static boolean staticEnabled = false;
 	private static boolean tabsDirty = false;
+	
+	public static TagKey<Item> creativeRemoveTag;
+	public static TagKey<Item> creativeSafeguardTag;
+	
+	@LoadEvent
+	public final void setup(ZCommonSetup event) {
+		creativeRemoveTag = ItemTags.create(Ascetic.asResource("creative_remove"));
+		creativeSafeguardTag = ItemTags.create(Ascetic.asResource("creative_safeguard"));
+	}
 	
 	@LoadEvent
 	public void configChanged(ZConfigChanged event) {
 		staticEnabled = isEnabled();
-		// TODO allow safeguarding and removing from tags
 		
-		removeFromCreativeItems = new ArrayList<>();
+		removeFromCreativeItems = new HashSet<>();
+		safeguardInCreativeItems = new HashSet<>();
 		
 		if(allowCrossModuleSignals)
 			processModuleRemovals();
@@ -89,7 +98,15 @@ public class CreativeRemovalModule extends ZetaModule {
 	}
 	
 	private static boolean isFilteredStack(ItemStack stack) {
-		return stack != null && removeFromCreativeItems.contains(stack.getItem());
+		return stack != null && isRemoved(stack) && !isSafeguarded(stack);
+	}
+	
+	private static boolean isRemoved(ItemStack stack) {
+		return removeFromCreativeItems.contains(stack.getItem()) || stack.is(creativeRemoveTag);
+	}
+	
+	private static boolean isSafeguarded(ItemStack stack) {
+		return safeguardInCreativeItems.contains(stack.getItem()) || stack.is(creativeSafeguardTag);
 	}
 	
 	private static void processModuleRemovals() {
@@ -99,7 +116,7 @@ public class CreativeRemovalModule extends ZetaModule {
 		
 		for(GuardedItemSet ms : moduleSafeguards)
 			if(ms.guard.get())
-				removeFromCreativeItems.removeAll(ms.creativeItems());
+				safeguardInCreativeItems.addAll(ms.creativeItems());
 	}
 	
 	private static void addGuardedItemSet(ZetaModule source, @Nullable Supplier<Boolean> guard, List<GuardedItemSet> target, Item... creativeItems) {
