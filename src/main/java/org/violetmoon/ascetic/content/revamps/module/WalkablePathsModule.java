@@ -42,6 +42,7 @@ public class WalkablePathsModule extends ZetaModule {
 	public static int bufferZone = 1;
 	
 	@Config public static double speedBoost = 0.02;
+	@Config public static boolean showOnTooltip = true;
 	
 	private static boolean staticEnabled;
 	public static TagKey<Block> pathBlocksTag;
@@ -117,6 +118,9 @@ public class WalkablePathsModule extends ZetaModule {
 		
 		@PlayEvent
 		public void onTooltip(ZGatherTooltipComponents event) {
+			if(!showOnTooltip)
+				return;
+			
 			ItemStack stack = event.getItemStack();
 			Item item = stack.getItem();
 			
