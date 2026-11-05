@@ -86,6 +86,9 @@ public class NewHungerSystemModule extends ZetaModule {
 			tags.putFloat(TAG_LAST_HEALTH, maxHp);
 		}
 		
+		if(food == 0) // always animate pips when food is at 0
+			targetSaturation = 0F;
+		
 		data.tickTimer++;
 		
 		data.setExhaustion(targetExhaustion);
