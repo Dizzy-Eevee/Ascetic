@@ -26,6 +26,8 @@ public class Ascetic {
     public static final Zeta ZETA = new ForgeZeta(MODID, LogManager.getLogger("ascetic-zeta"));
     
     public static final String MODULE_REMOVALS = "removals";
+    public static final String MODULE_REVAMPS = "revamps";
+    public static final String MODULE_REPURPOSES = "repurposes";
 
     public static Ascetic instance;
     public static CommonProxy proxy;
@@ -37,10 +39,6 @@ public class Ascetic {
 
         proxy = Env.unsafeRunForDist(() -> ClientProxy::new, () -> CommonProxy::new);
         proxy.start();
-    }
-
-    public static ResourceLocation asResource(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MODID, path);
     }
 
 }

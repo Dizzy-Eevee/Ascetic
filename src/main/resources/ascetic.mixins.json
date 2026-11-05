@@ -12,7 +12,8 @@
 	"AnvilMenuMixin",
 	"ComposterBlockMixin",
 	"FoxMixin",
-	"PortalShapeMixin"
+	"PortalShapeMixin",
+	"AbstractHorseMixin"
   ],
   "client": [
    "client.AbstractContainerScreenMixin"

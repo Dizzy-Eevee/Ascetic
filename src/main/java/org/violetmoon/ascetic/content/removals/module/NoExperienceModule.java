@@ -117,7 +117,7 @@ public class NoExperienceModule extends ZetaModule {
 			else if(ELEMENTS_ABOVE_EXP.contains(layer)) {
 				Player player = Minecraft.getInstance().player;
 				Entity vehicle = player.getVehicle();
-				if(!(vehicle instanceof AbstractHorse horse && horse.isTamed()))
+				if(!(vehicle instanceof AbstractHorse horse && horse.isTamed() && horse.isSaddled()))
 					offset = 6; // offset other elements only if not rendering jump bar
 			}
 			

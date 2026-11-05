@@ -14,7 +14,9 @@ public class CommonProxy {
     public void start() {
         Ascetic.ZETA.loadModules(
                 List.of(
-                        new ZetaCategory("test", Items.BARRIER)
+                        new ZetaCategory(Ascetic.MODULE_REMOVALS, Items.BARRIER),
+                        new ZetaCategory(Ascetic.MODULE_REVAMPS, Items.ARROW),
+                        new ZetaCategory(Ascetic.MODULE_REPURPOSES, Items.PRISMARINE_SHARD)
                 ),
                 new ModFileScanDataModuleFinder(Ascetic.MODID), //forge only
                 AsceticGeneralConfig.INSTANCE
