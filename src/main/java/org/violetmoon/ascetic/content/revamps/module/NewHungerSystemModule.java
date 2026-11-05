@@ -1,0 +1,86 @@
+package org.violetmoon.ascetic.content.revamps.module;
+
+import org.violetmoon.ascetic.base.Ascetic;
+import org.violetmoon.zeta.event.bus.LoadEvent;
+import org.violetmoon.zeta.event.load.ZConfigChanged;
+import org.violetmoon.zeta.module.ZetaLoadModule;
+import org.violetmoon.zeta.module.ZetaModule;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.FoodData;
+
+@ZetaLoadModule(category = Ascetic.MODULE_REVAMPS)
+public class NewHungerSystemModule extends ZetaModule {
+
+	private static final String TAG_LAST_DAMAGE_TIMESTAMP = Ascetic.asResource("last_damage_timestamp").toString();
+	private static final String TAG_HEALTH_BANKED = Ascetic.asResource("health_banked").toString();
+	private static final String TAG_LAST_HEALTH = Ascetic.asResource("last_health").toString();
+
+	private static boolean staticEnabled;
+	
+	@LoadEvent
+	public final void configChanged(ZConfigChanged event) {
+		staticEnabled = isEnabled();
+	}
+	
+	public static boolean tickHungerSystem(Player player, FoodData data) {
+		if(!staticEnabled)
+			return false;
+		
+		float targetExhaustion = 0F;
+		float targetSaturation = 10F;
+		
+		CompoundTag tags = player.getPersistentData();
+		int food = data.getFoodLevel();
+		float hp = player.getHealth();
+		float maxHp = player.getMaxHealth();
+		int timestamp = player.tickCount;
+		
+		int lastDamage = tags.getInt(TAG_LAST_DAMAGE_TIMESTAMP);
+		float lastHp = tags.getFloat(TAG_LAST_HEALTH);
+		int banked = tags.getInt(TAG_HEALTH_BANKED);
+		
+		if(lastHp == 0)
+			lastHp = maxHp;
+
+		if(hp < lastHp) {
+			tags.putInt(TAG_LAST_DAMAGE_TIMESTAMP, timestamp);
+			tags.putFloat(TAG_LAST_HEALTH, hp);
+			lastDamage = timestamp;
+		}
+		
+		if(hp < maxHp) {
+			float effectiveHp = hp + banked;
+			
+			if(effectiveHp < maxHp) {
+				targetSaturation = 0F;
+
+				if(data.tickTimer % 10 == 0 && food > 0) { // TODO config speed
+					tags.putInt(TAG_HEALTH_BANKED, banked + 1);
+					data.setFoodLevel(food - 1);
+				}
+			} else {
+				int timeSinceDamage = timestamp - lastDamage;
+				System.out.println(timeSinceDamage);
+				if(timeSinceDamage > 60 && banked > 0 && data.tickTimer % 10 == 0) { // TODO config delay and speed
+					tags.putInt(TAG_HEALTH_BANKED, banked - 1);
+					player.heal(1F);
+				}
+			}
+			
+		} else if(lastDamage != 0) {
+			tags.putInt(TAG_LAST_DAMAGE_TIMESTAMP, 0);
+			tags.putInt(TAG_HEALTH_BANKED, 0);
+			tags.putFloat(TAG_LAST_HEALTH, maxHp);
+		}
+		
+		data.tickTimer++;
+		
+		data.setExhaustion(targetExhaustion);
+		data.setSaturation(targetSaturation);
+		
+		return true;
+	}
+	
+}

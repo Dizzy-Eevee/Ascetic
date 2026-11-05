@@ -13,7 +13,8 @@
 	"ComposterBlockMixin",
 	"FoxMixin",
 	"PortalShapeMixin",
-	"AbstractHorseMixin"
+	"AbstractHorseMixin",
+	"FoodDataMixin"
   ],
   "client": [
    "client.AbstractContainerScreenMixin",
