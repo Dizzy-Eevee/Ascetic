@@ -23,7 +23,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -117,7 +117,7 @@ public class NoExperienceModule extends ZetaModule {
 			else if(ELEMENTS_ABOVE_EXP.contains(layer)) {
 				Player player = Minecraft.getInstance().player;
 				Entity vehicle = player.getVehicle();
-				if(!(vehicle instanceof Horse horse && horse.isTamed()))
+				if(!(vehicle instanceof AbstractHorse horse && horse.isTamed()))
 					offset = 6; // offset other elements only if not rendering jump bar
 			}
 			
