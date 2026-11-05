@@ -52,18 +52,19 @@ public class NewHungerSystemModule extends ZetaModule {
 		
 		if(hp < maxHp) {
 			float effectiveHp = hp + banked;
+			int adrenaline = timestamp - lastDamage;
+			int adrenalineTimer = 60;
+			boolean underAdrenaline = adrenaline < adrenalineTimer;
+			if(underAdrenaline)
+				targetSaturation = 0F; // food bar moves while adrenaline is going
 			
 			if(effectiveHp < maxHp) {
-				targetSaturation = 0F;
-
 				if(data.tickTimer % 10 == 0 && food > 0) { // TODO config speed
 					tags.putInt(TAG_HEALTH_BANKED, banked + 1);
 					data.setFoodLevel(food - 1);
 				}
 			} else {
-				int timeSinceDamage = timestamp - lastDamage;
-				System.out.println(timeSinceDamage);
-				if(timeSinceDamage > 60 && banked > 0 && data.tickTimer % 10 == 0) { // TODO config delay and speed
+				if(!underAdrenaline && banked > 0 && data.tickTimer % 10 == 0) { // TODO config delay and speed
 					tags.putInt(TAG_HEALTH_BANKED, banked - 1);
 					player.heal(1F);
 				}
@@ -74,6 +75,8 @@ public class NewHungerSystemModule extends ZetaModule {
 			tags.putInt(TAG_HEALTH_BANKED, 0);
 			tags.putFloat(TAG_LAST_HEALTH, maxHp);
 		}
+		
+		// TODO change sprint logic
 		
 		data.tickTimer++;
 		
