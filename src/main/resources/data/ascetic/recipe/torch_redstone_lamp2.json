@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RGR",
+    "GTG",
+    "RGR"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "T": {
+      "item": "minecraft:torch"
+    },
+	"G": {
+      "item": "minecraft:glass_pane"
+	}
+  },
+  "result": {
+    "id": "minecraft:redstone_lamp"
+  },
+	"neoforge:conditions": [
+	  {
+	      "type": "zeta:flag",
+	      "flag": "torch_redstone_lamp"
+	  }
+	]
+}

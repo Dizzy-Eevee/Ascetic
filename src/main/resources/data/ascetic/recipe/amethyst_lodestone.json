@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "#A#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:chiseled_stone_bricks"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    }
+  },
+  "result": {
+    "id": "minecraft:lodestone"
+  },
+	"neoforge:conditions": [
+	  {
+	      "type": "zeta:flag",
+	      "flag": "amethyst_lodestone"
+	  }
+	]
+}
