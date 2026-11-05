@@ -18,7 +18,7 @@ public class CommonProxy {
                         new ZetaCategory(Ascetic.MODULE_REVAMPS, Items.ARROW),
                         new ZetaCategory(Ascetic.MODULE_REPURPOSES, Items.PRISMARINE_SHARD)
                 ),
-                new ModFileScanDataModuleFinder(Ascetic.MODID), //forge only
+                new ModFileScanDataModuleFinder(Ascetic.MOD_ID), //forge only
                 AsceticGeneralConfig.INSTANCE
         );
     }

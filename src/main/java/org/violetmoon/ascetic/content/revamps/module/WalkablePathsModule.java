@@ -2,7 +2,9 @@ package org.violetmoon.ascetic.content.revamps.module;
 
 import org.violetmoon.ascetic.base.Ascetic;
 import org.violetmoon.zeta.config.Config;
+import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
+import org.violetmoon.zeta.event.load.ZCommonSetup;
 import org.violetmoon.zeta.event.play.entity.living.ZLivingTick;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
@@ -11,25 +13,34 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 @ZetaLoadModule(category = Ascetic.MODULE_REVAMPS)
 public class WalkablePathsModule extends ZetaModule {
 
-	private static final ResourceLocation ATTRIBUTE_ID = ResourceLocation.fromNamespaceAndPath("ascetic", "path_movement_modifier");
-	private static final String TAG_IS_ON_PATH = "ascetic:is_on_path";
+	private static final ResourceLocation ATTRIBUTE_ID = Ascetic.asResource("path_movement_modifier");
+	private static final String TAG_IS_ON_PATH = Ascetic.asResource("is_on_path").toString();
 	
 	@Config(description = "The range at which blocks horizontally adjacent to paths also become paths") 
 	public static int bufferZone = 1;
 	
 	@Config public static double speedBoost = 0.24;
+	
+	public static TagKey<Block> pathBlocksTag;
+	
+	@LoadEvent
+	public final void setup(ZCommonSetup event) {
+		pathBlocksTag = BlockTags.create(Ascetic.asResource("path_blocks"));
+	}
 	
 	@PlayEvent
 	public void livingTickEvent(ZLivingTick event) {
@@ -60,6 +71,7 @@ public class WalkablePathsModule extends ZetaModule {
 		return path;
 	}
 	
+	// TODO unfuck fov
 	private static void applyPathModifier(LivingEntity living, boolean onPath) {
 		CompoundTag data = living.getPersistentData();
 		boolean wasOnPath = data.getBoolean(TAG_IS_ON_PATH);
@@ -73,7 +85,7 @@ public class WalkablePathsModule extends ZetaModule {
 	}
 	
 	private static boolean isBlockPath(BlockState state) {
-		return state.getBlock() == Blocks.STONE_BRICKS; // TODO
+		return state.is(pathBlocksTag);
 	}
 	
 	
