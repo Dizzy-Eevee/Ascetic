@@ -16,7 +16,8 @@
 	"AbstractHorseMixin"
   ],
   "client": [
-   "client.AbstractContainerScreenMixin"
+   "client.AbstractContainerScreenMixin",
+   "client.AbstractClientPlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

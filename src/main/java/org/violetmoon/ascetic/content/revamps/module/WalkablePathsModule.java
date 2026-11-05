@@ -5,6 +5,7 @@ import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
 import org.violetmoon.zeta.event.load.ZCommonSetup;
+import org.violetmoon.zeta.event.load.ZConfigChanged;
 import org.violetmoon.zeta.event.play.entity.living.ZLivingTick;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
@@ -33,8 +34,9 @@ public class WalkablePathsModule extends ZetaModule {
 	@Config(description = "The range at which blocks horizontally adjacent to paths also become paths") 
 	public static int bufferZone = 1;
 	
-	@Config public static double speedBoost = 0.24;
+	@Config public static double speedBoost = 0.02;
 	
+	private static boolean staticEnabled;
 	public static TagKey<Block> pathBlocksTag;
 	
 	@LoadEvent
@@ -42,8 +44,13 @@ public class WalkablePathsModule extends ZetaModule {
 		pathBlocksTag = BlockTags.create(Ascetic.asResource("path_blocks"));
 	}
 	
+	@LoadEvent
+	public final void configChanged(ZConfigChanged event) {
+		staticEnabled = isEnabled();
+	}
+	
 	@PlayEvent
-	public void livingTickEvent(ZLivingTick event) {
+	public void livingTickEvent(ZLivingTick event) {		
 		Entity e = event.getEntity();
 		if(!(e instanceof LivingEntity) || e.level().isClientSide)
 			return;
@@ -71,7 +78,6 @@ public class WalkablePathsModule extends ZetaModule {
 		return path;
 	}
 	
-	// TODO unfuck fov
 	private static void applyPathModifier(LivingEntity living, boolean onPath) {
 		CompoundTag data = living.getPersistentData();
 		boolean wasOnPath = data.getBoolean(TAG_IS_ON_PATH);
@@ -88,5 +94,15 @@ public class WalkablePathsModule extends ZetaModule {
 		return state.is(pathBlocksTag);
 	}
 	
+	// use LivingEntity instead of AbstractClientEntity to prevent classloading it
+	public static double adjustFov(LivingEntity player, double og) {
+		if(!staticEnabled)
+			return og;
+		
+		AttributeModifier mod = player.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(ATTRIBUTE_ID);
+		double boost = (mod == null ? 0 : mod.amount());
+		
+		return og - boost;
+	}
 	
 }
