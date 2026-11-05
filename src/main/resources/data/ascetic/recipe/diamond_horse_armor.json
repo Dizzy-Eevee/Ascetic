@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  #",
+    "#W#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:diamond"
+    },
+    "W": {
+      "tag": "minecraft:wool"
+    }
+  },
+  "result": {
+    "id": "minecraft:diamond_horse_armor"
+  },
+	"neoforge:conditions": [
+	  {
+	      "type": "zeta:flag",
+	      "flag": "craftable_horse_armor"
+	  }
+	]
+}
