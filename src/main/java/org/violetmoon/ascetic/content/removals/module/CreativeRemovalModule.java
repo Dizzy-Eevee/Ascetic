@@ -70,7 +70,7 @@ public class CreativeRemovalModule extends ZetaModule {
 			processModuleRemovals();
 	}
 	
-	@PlayEvent
+	@PlayEvent // TODO the timing for this is wack and should be moved to a clientside event handler
 	public void loadComplete(ZPlayerTick.End event) {
 		if(!tabsDirty)
 			tabsDirty = updateCreativeTabs();
