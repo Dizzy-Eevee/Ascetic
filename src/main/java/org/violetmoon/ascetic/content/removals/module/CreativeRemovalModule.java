@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import javax.annotation.Nullable;
 
@@ -36,6 +37,9 @@ public class CreativeRemovalModule extends ZetaModule {
 	
 	@Config(description = "Allow other modules to use this module's functionality to hide/remove items that get cut by their changes.")
 	public static boolean allowCrossModuleSignals = true;
+	
+	@Config(description = "For debugging purposes or if you need the item list for integration")
+	public static boolean printRemovedItems = false;
 	
 	private static List<GuardedItemSet> moduleRemovals = new ArrayList<>();
 	private static List<GuardedItemSet> moduleSafeguards = new ArrayList<>();
@@ -94,7 +98,11 @@ public class CreativeRemovalModule extends ZetaModule {
 	}
 	
 	private static void updateCreativeTab(CreativeModeTab tab) {
-		tab.getDisplayItems().removeIf(CreativeRemovalModule::isFilteredStack);
+		List<ItemStack> removals = tab.getDisplayItems().stream().filter(CreativeRemovalModule::isFilteredStack).collect(Collectors.toList());
+		tab.getDisplayItems().removeAll(removals);
+		
+		if(printRemovedItems)
+			removals.stream().map(ItemStack::getItem).collect(Collectors.toSet()).forEach(System.out::println);
 	}
 	
 	private static boolean isFilteredStack(ItemStack stack) {
