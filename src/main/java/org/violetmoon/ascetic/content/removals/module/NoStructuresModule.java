@@ -188,7 +188,10 @@ public class NoStructuresModule extends ZetaModule {
 				Items.EVOKER_SPAWN_EGG,
 				Items.ALLAY_SPAWN_EGG,
 				Items.VINDICATOR_SPAWN_EGG,
-				Items.VEX_SPAWN_EGG
+				Items.VEX_SPAWN_EGG,
+				Items.BEETROOT,
+				Items.BEETROOT_SEEDS,
+				Items.BEETROOT_SOUP
 		);
 		
 		CreativeRemovalModule.addModuleRemovals(this, () -> Ascetic.ZETA.modules.isEnabled(NoPatrolsModule.class),
