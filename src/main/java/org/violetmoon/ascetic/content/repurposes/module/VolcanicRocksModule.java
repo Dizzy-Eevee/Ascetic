@@ -1,6 +1,7 @@
 package org.violetmoon.ascetic.content.repurposes.module;
 
 import org.violetmoon.ascetic.base.Ascetic;
+import org.violetmoon.ascetic.content.removals.module.CreativeRemovalModule;
 import org.violetmoon.ascetic.content.repurposes.gen.VolcanicBlockGenerator;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.config.type.ClusterSizeConfig;
@@ -12,6 +13,7 @@ import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 import org.violetmoon.zeta.world.WorldGenHandler;
 
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.GenerationStep.Decoration;
 
@@ -46,6 +48,30 @@ public class VolcanicRocksModule extends ZetaModule {
 	@Config(description = "Set to false to make Blackstone generate over Basalt in an instance where both types are spawning at the same place. The default is that Basalt generates over Blackstone.")
 	private static boolean basaltHasPriority = true;
 
+	public VolcanicRocksModule() {
+		CreativeRemovalModule.addModuleSafeguards(this, null, 
+				Items.BLACKSTONE,
+				Items.BLACKSTONE_SLAB,
+				Items.BLACKSTONE_STAIRS,
+				Items.BLACKSTONE_WALL,
+				Items.CHISELED_POLISHED_BLACKSTONE,
+				Items.CRACKED_POLISHED_BLACKSTONE_BRICKS,
+				Items.POLISHED_BLACKSTONE,
+				Items.POLISHED_BLACKSTONE_BRICK_SLAB,
+				Items.POLISHED_BLACKSTONE_BRICK_STAIRS,
+				Items.POLISHED_BLACKSTONE_BRICK_WALL,
+				Items.POLISHED_BLACKSTONE_BRICKS,
+				Items.POLISHED_BLACKSTONE_BUTTON,
+				Items.POLISHED_BLACKSTONE_PRESSURE_PLATE,
+				Items.POLISHED_BLACKSTONE_SLAB,
+				Items.POLISHED_BLACKSTONE_STAIRS,
+				Items.POLISHED_BLACKSTONE_WALL,
+				
+				Items.BASALT,
+				Items.POLISHED_BASALT
+		);
+	}
+	
 	@LoadEvent
 	public void setup(ZCommonSetup event) {
 		WorldGenHandler.addGenerator(this, new VolcanicBlockGenerator(basaltClusters, Blocks.BASALT), Decoration.UNDERGROUND_DECORATION, (basaltHasPriority ? 0 : 1));
