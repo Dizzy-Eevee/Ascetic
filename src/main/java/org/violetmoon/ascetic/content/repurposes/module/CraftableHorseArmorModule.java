@@ -8,9 +8,9 @@ import org.violetmoon.zeta.module.ZetaModule;
 import net.minecraft.world.item.Items;
 
 @ZetaLoadModule(category = Ascetic.MODULE_REPURPOSES)
-public class CraftableHorseArmor extends ZetaModule {
+public class CraftableHorseArmorModule extends ZetaModule {
 
-	public CraftableHorseArmor() {
+	public CraftableHorseArmorModule() {
 		CreativeRemovalModule.addModuleSafeguards(this, null, 
 				Items.IRON_HORSE_ARMOR,
 				Items.GOLDEN_HORSE_ARMOR,
