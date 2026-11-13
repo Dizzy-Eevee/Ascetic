@@ -1,5 +1,6 @@
 package org.violetmoon.ascetic.content.removals.module;
 
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.violetmoon.ascetic.base.Ascetic;
 import org.violetmoon.zeta.config.Config;
@@ -10,8 +11,15 @@ import org.violetmoon.zeta.event.play.entity.living.ZLivingDrops;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 
 @ZetaLoadModule(category = Ascetic.MODULE_REMOVALS)
 public class NoStructuresModule extends ZetaModule {
@@ -232,6 +240,13 @@ public class NoStructuresModule extends ZetaModule {
 	public static void nixMonsterRooms(CallbackInfoReturnable<Boolean> cbi) {
 		if(staticEnabled && alsoDisableMonsterRooms)
 			nix(cbi, false);
+	}
+	
+	public static void nixCreativePotions(CreativeModeTab.Output output, HolderLookup<Potion> potions, Item item, CreativeModeTab.TabVisibility tabVisibility, FeatureFlagSet requiredFeatures, CallbackInfo cbi) {
+		if(staticEnabled) {
+			output.accept(PotionContents.createItemStack(item, Potions.WATER));
+			cbi.cancel();
+		}
 	}
 	
 }

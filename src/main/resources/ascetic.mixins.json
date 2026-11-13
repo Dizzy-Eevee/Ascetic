@@ -14,7 +14,8 @@
 	"FoxMixin",
 	"PortalShapeMixin",
 	"AbstractHorseMixin",
-	"FoodDataMixin"
+	"FoodDataMixin",
+	"CreativeModeTabsMixin"
   ],
   "client": [
    "client.AbstractContainerScreenMixin",

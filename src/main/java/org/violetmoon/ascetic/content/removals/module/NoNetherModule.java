@@ -159,7 +159,8 @@ public class NoNetherModule extends ZetaModule {
 				Items.BLAZE_SPAWN_EGG,
 				Items.NETHER_WART,
 				Items.BREWING_STAND, // also igloo
-				Items.LINGERING_POTION, // potion and splash potion are in piglin bartering
+				Items.SPLASH_POTION, // normal potion isn't removed because water bottle is a potion item thanks mojang
+				Items.LINGERING_POTION,
 				Items.ENDER_EYE,
 				Items.END_PORTAL_FRAME,
 				Items.ENDER_CHEST,
