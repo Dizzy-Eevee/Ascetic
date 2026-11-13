@@ -198,6 +198,11 @@ public class NoStructuresModule extends ZetaModule {
 				Items.OMINOUS_BOTTLE,
 				Items.PILLAGER_SPAWN_EGG
 		);
+		
+		
+		CreativeRemovalModule.addModuleRemovals(this, () -> Ascetic.ZETA.modules.isEnabled(NoVillagersModule.class) && Ascetic.ZETA.modules.isEnabled(NoNetherModule.class),
+				Items.SADDLE
+		);
 	}
 	
 	@LoadEvent
