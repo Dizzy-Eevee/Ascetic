@@ -1,0 +1,55 @@
+package org.violetmoon.ascetic.content.repurposes.module;
+
+import org.violetmoon.ascetic.base.Ascetic;
+import org.violetmoon.ascetic.content.repurposes.gen.VolcanicBlockGenerator;
+import org.violetmoon.zeta.config.Config;
+import org.violetmoon.zeta.config.type.ClusterSizeConfig;
+import org.violetmoon.zeta.config.type.CompoundBiomeConfig;
+import org.violetmoon.zeta.config.type.DimensionConfig;
+import org.violetmoon.zeta.event.bus.LoadEvent;
+import org.violetmoon.zeta.event.load.ZCommonSetup;
+import org.violetmoon.zeta.module.ZetaLoadModule;
+import org.violetmoon.zeta.module.ZetaModule;
+import org.violetmoon.zeta.world.WorldGenHandler;
+
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.GenerationStep.Decoration;
+
+@ZetaLoadModule(category = Ascetic.MODULE_REPURPOSES)
+public class VolcanicRocksModule extends ZetaModule {
+
+	@Config public static ClusterSizeConfig blackstoneClusters = ClusterSizeConfig.builder()
+			.dimensions(new DimensionConfig(false, "minecraft:overworld"))
+			.biomes(CompoundBiomeConfig.fromBiomeReslocs(true, ""))
+			.rarity(5)
+			.horizontalSize(18)
+			.verticalSize(12)
+			.horizontalVariation(4)
+			.verticalVariation(2)
+			.minYLevel(-60)
+			.maxYLevel(-25)
+			.build();
+	
+
+	@Config public static ClusterSizeConfig basaltClusters = ClusterSizeConfig.builder()
+			.dimensions(new DimensionConfig(false, "minecraft:overworld"))
+			.biomes(CompoundBiomeConfig.fromBiomeReslocs(true, ""))
+			.rarity(5)
+			.horizontalSize(18)
+			.verticalSize(12)
+			.horizontalVariation(4)
+			.verticalVariation(2)
+			.minYLevel(-60)
+			.maxYLevel(-25)
+			.build();
+	
+	@Config(description = "Set to false to make Blackstone generate over Basalt in an instance where both types are spawning at the same place. The default is that Basalt generates over Blackstone.")
+	private static boolean basaltHasPriority = true;
+
+	@LoadEvent
+	public void setup(ZCommonSetup event) {
+		WorldGenHandler.addGenerator(this, new VolcanicBlockGenerator(basaltClusters, Blocks.BASALT), Decoration.UNDERGROUND_DECORATION, (basaltHasPriority ? 0 : 1));
+		WorldGenHandler.addGenerator(this, new VolcanicBlockGenerator(blackstoneClusters, Blocks.BLACKSTONE), Decoration.UNDERGROUND_DECORATION, (basaltHasPriority ? 1 : 0));
+	}
+
+}
