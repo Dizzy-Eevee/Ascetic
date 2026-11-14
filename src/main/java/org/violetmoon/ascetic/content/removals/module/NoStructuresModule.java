@@ -12,10 +12,12 @@ import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
 import net.minecraft.core.HolderLookup;
-import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -28,7 +30,7 @@ public class NoStructuresModule extends ZetaModule {
 	
 	@Config public static boolean alsoDisableWells = true;
 	@Config public static boolean alsoDisableMonsterRooms = true;
-	@Config public static boolean preventWitchPotionDropping = true;
+	@Config public static boolean preventPotionDropping = true;
 	
 	public NoStructuresModule() {
 		CreativeRemovalModule.addModuleRemovals(this, null,
@@ -225,8 +227,17 @@ public class NoStructuresModule extends ZetaModule {
 	
 	@PlayEvent
 	public void onDrops(ZLivingDrops event) {
-		if(preventWitchPotionDropping && event.getEntity() instanceof Witch)
-			event.getDrops().removeIf(e -> e.getItem().getItem() == Items.POTION);
+		if(event.getEntity() instanceof Player || !preventPotionDropping)
+			return; // don't mess with potions players might get some other way
+		
+		event.getDrops().removeIf(e -> {
+			ItemStack s = e.getItem();
+			if(s.getItem() != Items.POTION)
+				return false;
+			
+			PotionContents potion = s.getComponents().getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+			return !potion.is(Potions.WATER);
+		});
 	}
 	
 	// from ChunkGeneratorMixin
