@@ -19,11 +19,16 @@ import org.violetmoon.zeta.world.WorldGenHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -33,6 +38,9 @@ import net.minecraft.world.level.levelgen.GenerationStep.Decoration;
 @ZetaLoadModule(category = Ascetic.MODULE_REPURPOSES)
 public class PrismarineCavesModule extends ZetaModule {
 	
+	private static final ResourceLocation ATTRIBUTE_ID = Ascetic.asResource("prismarine_caves_modifier");
+	private static final String TAG_IN_PRISMARINE_CAVE = Ascetic.asResource("is_in_prismarine_cave").toString();
+
 	@Config public static DimensionConditionalBlockSet blocksToReplace = DimensionConditionalBlockSet.defaultListPlus("minecraft:gravel");
 
 	@Config public static ClusterSizeConfig clusters = ClusterSizeConfig.builder()
@@ -48,7 +56,13 @@ public class PrismarineCavesModule extends ZetaModule {
 			.build();
 
 	@Config public static boolean applyWaterBreathingWhenNearPrismarine = true;
-	@Config public static boolean applyHasteWhenNearPrismarine = true;
+	@Config public static boolean overrideSubmergedMiningSpeedWhenNearPrismarine = true;
+	
+	@Config(description = "The amount of dig speed to add to the player when \"Override Submerged Mining Speed When Near Prismarine\" is enabled and the conditions match.\n"
+			+ "The vanilla value is 0.2 (20% of the normal speed), thus the defauçt 0.8 sets the value to be equal to as if the player wasn't submerged.")
+	public static float underwaterSpeedUp = 0.8F;
+
+	@Config public static int effectRange = 10;
 	
 	@LoadEvent
 	public void setup(ZCommonSetup event) {
@@ -57,31 +71,28 @@ public class PrismarineCavesModule extends ZetaModule {
 	
 	@PlayEvent
 	public void livingTick(ZLivingTick event) {
-		if(!applyWaterBreathingWhenNearPrismarine && !applyHasteWhenNearPrismarine)
+		if(!applyWaterBreathingWhenNearPrismarine && !overrideSubmergedMiningSpeedWhenNearPrismarine)
 			return;
 		
 		if(!(event.getEntity() instanceof Player)) // TODO for testing purposes, replace with LivingEntity
 			return;
 		
 		LivingEntity living = (LivingEntity) event.getEntity();
-		if(!living.isUnderWater())
-			return;
+		boolean near = living.isUnderWater() && isNearPrismarine(living);
 		
-		if(isNearPrismarine(living)) {
-			if(applyWaterBreathingWhenNearPrismarine)
-				updatePotionEffect(living, MobEffects.WATER_BREATHING, 0);
-			if(applyHasteWhenNearPrismarine)
-				updatePotionEffect(living, MobEffects.DIG_SPEED, 2);
-		}
+		if(applyWaterBreathingWhenNearPrismarine && near)
+			updatePotionEffect(living, MobEffects.WATER_BREATHING, 0);
+		
+		if(overrideSubmergedMiningSpeedWhenNearPrismarine)
+			updateAttributeModifier(living, near);
 	}
 	
 	private boolean isNearPrismarine(LivingEntity entity) {
-		int range = 10;
 		Level level = entity.level();
 		BlockPos source = entity.blockPosition();
 		
 		for(Direction dir : Direction.values())
-			for(int i = 0; i < range; i++) {
+			for(int i = 0; i < effectRange; i++) {
 				BlockPos test = source.relative(dir, i);
 				BlockState stateAt = level.getBlockState(test);
 				if(stateAt.is(Blocks.PRISMARINE)) // TODO replace with tag for the prismarine blocks
@@ -95,7 +106,19 @@ public class PrismarineCavesModule extends ZetaModule {
 		MobEffectInstance instance = entity.getEffect(effect);
 		
 		if(instance == null || instance.getDuration() < 5)
-			entity.addEffect(new MobEffectInstance(effect, 10, level, true, true, false));
+			entity.addEffect(new MobEffectInstance(effect, 10, level, true, false, false));
+	}
+	
+	private void updateAttributeModifier(LivingEntity entity, boolean nearPrismarine) {
+		CompoundTag cmp = entity.getPersistentData();
+		boolean inCavePrior = cmp.getBoolean(TAG_IN_PRISMARINE_CAVE);
+		
+		if(inCavePrior != nearPrismarine) {
+			double modifier = (nearPrismarine ? underwaterSpeedUp : 0);
+			entity.getAttribute(Attributes.SUBMERGED_MINING_SPEED).addOrReplacePermanentModifier(new AttributeModifier(ATTRIBUTE_ID, modifier, Operation.ADD_VALUE));
+			
+			cmp.putBoolean(TAG_IN_PRISMARINE_CAVE, nearPrismarine);
+		}
 	}
 	
 }
