@@ -142,7 +142,7 @@ public class PrismarineCavesModule extends ZetaModule {
 		
 		// in this case we want the particles to come from different directions so the
 		// detection logic randomly shuffles which sides its checking to ensure that happens
-		if(spawnTelegraphParticles)
+		if(spawnTelegraphParticles && entity instanceof Player)
 			Collections.shuffle(directions);
 		
 		for(Direction dir : directions)
