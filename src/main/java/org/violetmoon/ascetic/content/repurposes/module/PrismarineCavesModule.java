@@ -1,5 +1,8 @@
 package org.violetmoon.ascetic.content.repurposes.module;
 
+import java.util.Collections;
+import java.util.List;
+
 import org.violetmoon.ascetic.base.Ascetic;
 import org.violetmoon.ascetic.base.config.DimensionConditionalBlockSet;
 import org.violetmoon.ascetic.base.util.AsceticWorldgenWeights;
@@ -17,9 +20,12 @@ import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 import org.violetmoon.zeta.world.WorldGenHandler;
 
+import com.google.common.collect.Lists;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
@@ -33,12 +39,14 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep.Decoration;
+import net.minecraft.world.phys.Vec3;
 
 @ZetaLoadModule(category = Ascetic.MODULE_REPURPOSES)
 public class PrismarineCavesModule extends ZetaModule {
@@ -62,7 +70,8 @@ public class PrismarineCavesModule extends ZetaModule {
 
 	@Config public static boolean applyWaterBreathingWhenNearPrismarine = true;
 	@Config public static boolean overrideSubmergedMiningSpeedWhenNearPrismarine = true;
-	
+	@Config public static boolean spawnTelegraphParticles = true;
+
 	@Config(description = "The amount of dig speed to add to the player when \"Override Submerged Mining Speed When Near Prismarine\" is enabled and the conditions match.\n"
 			+ "The vanilla value is 0.2 (20% of the normal speed), thus the defauçt 0.8 sets the value to be equal to as if the player wasn't submerged.")
 	public static float underwaterSpeedUp = 0.8F;
@@ -108,7 +117,11 @@ public class PrismarineCavesModule extends ZetaModule {
 			return;
 		
 		LivingEntity living = (LivingEntity) event.getEntity();
-		boolean near = living.isUnderWater() && isNearPrismarine(living);
+		if(!living.isUnderWater())
+			return;
+		
+		BlockPos nearbyPrismarine = isNearPrismarine(living);
+		boolean near = nearbyPrismarine != null;
 		
 		if(applyWaterBreathingWhenNearPrismarine && near)
 			updatePotionEffect(living, MobEffects.WATER_BREATHING, 0);
@@ -117,25 +130,33 @@ public class PrismarineCavesModule extends ZetaModule {
 		if(overrideSubmergedMiningSpeedWhenNearPrismarine)
 			updateAttributeModifier(living, near);
 		
-		// TODO some particles here to indicate whats happening
+		if(near && spawnTelegraphParticles && living instanceof Player)
+			spawnTelegraphParticles(living, nearbyPrismarine);
 	}
 	
-	private boolean isNearPrismarine(LivingEntity entity) {
+	private BlockPos isNearPrismarine(LivingEntity entity) {
 		Level level = entity.level();
 		BlockPos source = entity.blockPosition();
 		
-		for(Direction dir : Direction.values())
+		List<Direction> directions = Lists.newArrayList(Direction.values());
+		
+		// in this case we want the particles to come from different directions so the
+		// detection logic randomly shuffles which sides its checking to ensure that happens
+		if(spawnTelegraphParticles)
+			Collections.shuffle(directions);
+		
+		for(Direction dir : directions)
 			for(int i = 0; i < effectRange; i++) {
 				BlockPos test = source.relative(dir, i);
 				BlockState stateAt = level.getBlockState(test);
 				if(stateAt.is(prismarineBlocksTag))
-					return true;
+					return test;
 				
 				if(stateAt.isSolid())
 					break;
 			}
 		
-		return false;
+		return null;
 	}
 	
 	private void updatePotionEffect(LivingEntity entity, Holder<MobEffect> effect, int level) {
@@ -157,6 +178,32 @@ public class PrismarineCavesModule extends ZetaModule {
 			
 			cmp.putBoolean(TAG_IN_PRISMARINE_CAVE, nearPrismarine);
 		}
+	}
+	
+	private void spawnTelegraphParticles(LivingEntity entity, BlockPos target) {
+		Level level = entity.level();
+		
+		Vec3 source = new Vec3(target.getX(), target.getY(), target.getZ());
+		Vec3 destination = entity.trackingPosition().add(0, 1, 0); // move the dest point 1 block up so it hits the player's chest
+		
+		source = source.add(Math.random(), Math.random(), Math.random());
+		
+		double distance = source.distanceTo(destination);
+		double step = 0.2;
+		double stepChance = 0.04;
+		int steps = (int) Math.floor(distance / step);
+		
+		Vec3 stepVec = destination.subtract(source).scale(1.0 / steps);
+		Vec3 motionVec = stepVec.normalize().scale(0.5);
+		Vec3 currPos = source;
+		
+		for(int i = 0; i < steps; i++) {
+			if(Math.random() < stepChance)
+				level.addParticle(ParticleTypes.BUBBLE, currPos.x, currPos.y, currPos.z, motionVec.x, motionVec.y, motionVec.z);
+
+			currPos = currPos.add(stepVec);
+		}
+		
 	}
 	
 }
