@@ -1,6 +1,7 @@
 package org.violetmoon.ascetic.content.repurposes.module;
 
 import org.violetmoon.ascetic.base.Ascetic;
+import org.violetmoon.ascetic.base.config.DimensionConditionalBlockSet;
 import org.violetmoon.ascetic.base.util.AsceticWorldgenWeights;
 import org.violetmoon.ascetic.content.repurposes.gen.BlockSpottingUndergroundGenerator;
 import org.violetmoon.zeta.config.Config;
@@ -19,6 +20,8 @@ import net.minecraft.world.level.levelgen.GenerationStep.Decoration;
 
 @ZetaLoadModule(category = Ascetic.MODULE_REPURPOSES)
 public class PrismarineCavesModule extends ZetaModule {
+	
+	@Config public static DimensionConditionalBlockSet blocksToReplace = DimensionConditionalBlockSet.defaultListPlus("minecraft:gravel");
 
 	@Config public static ClusterSizeConfig clusters = ClusterSizeConfig.builder()
 			.dimensions(new DimensionConfig(false, "minecraft:overworld"))
@@ -29,12 +32,12 @@ public class PrismarineCavesModule extends ZetaModule {
 			.horizontalVariation(12)
 			.verticalVariation(6)
 			.minYLevel(0)
-			.maxYLevel(50)
+			.maxYLevel(40)
 			.build();
 
 	@LoadEvent
 	public void setup(ZCommonSetup event) {
-		WorldGenHandler.addGenerator(this, new BlockSpottingUndergroundGenerator(clusters, Blocks.PRISMARINE, Blocks.WATER), Decoration.UNDERGROUND_DECORATION, AsceticWorldgenWeights.PRISMARINE_CAVES);
+		WorldGenHandler.addGenerator(this, new BlockSpottingUndergroundGenerator(clusters, blocksToReplace, Blocks.PRISMARINE, Blocks.WATER), Decoration.UNDERGROUND_DECORATION, AsceticWorldgenWeights.PRISMARINE_CAVES);
 	}
 	
 }
