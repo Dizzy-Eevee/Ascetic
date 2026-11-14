@@ -11,6 +11,9 @@
     "minecraft:prismarine_brick_slab",
     "minecraft:dark_prismarine_slab",
     "minecraft:prismarine_wall",
-    "minecraft:sea_lantern"
+    "minecraft:sea_lantern",
+    { "id": "quark:prismarine_vertical_slab", "required": false },
+    { "id": "quark:prismarine_brick_vertical_slab", "required": false },
+    { "id": "quark:dark_prismarine_vertical_slab", "required": false }
   ]
 }
