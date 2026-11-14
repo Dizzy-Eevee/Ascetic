@@ -123,8 +123,11 @@ public class CreativeRemovalModule extends ZetaModule {
 			List<ItemStack> removals = tab.getDisplayItems().stream().filter(CreativeRemovalModule.Client::isFilteredStack).collect(Collectors.toList());
 			tab.getDisplayItems().removeAll(removals);
 			
-			if(printRemovedItems)
-				removals.stream().map(ItemStack::getItem).collect(Collectors.toSet()).forEach(System.out::println);
+			if(printRemovedItems) {
+				Ascetic.LOGGER.info("====== BEGIN CREATIVE REMOVED ITEMS =====");
+				removals.stream().map(ItemStack::getItem).map(Item::toString).collect(Collectors.toSet()).forEach(Ascetic.LOGGER::info);
+				Ascetic.LOGGER.info("====== END CREATIVE REMOVED ITEMS =====");
+			}
 		}
 		
 		public static List<ItemStack> updateCreativeSearch(List<ItemStack> og) {
