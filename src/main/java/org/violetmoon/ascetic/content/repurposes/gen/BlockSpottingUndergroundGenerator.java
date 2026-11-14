@@ -9,26 +9,26 @@ import org.violetmoon.zeta.world.generator.multichunk.ClusterBasedGenerator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.WorldGenRegion;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 
-public class VolcanicBlockGenerator extends ClusterBasedGenerator {
+public class BlockSpottingUndergroundGenerator extends ClusterBasedGenerator {
 
 	private final ClusterSizeConfig config;
 	private final Block block;
+	private final Block testBlock;
 	
 	@SuppressWarnings("removal")
-	public VolcanicBlockGenerator(ClusterSizeConfig clusterConfig, Block block) {
+	public BlockSpottingUndergroundGenerator(ClusterSizeConfig clusterConfig, Block block, Block test) {
 		super(clusterConfig.dimensions, () -> true, clusterConfig, Ascetic.ZETA.registry.getRegistryName(block, BuiltInRegistries.BLOCK).hashCode());
 		this.config = clusterConfig;
 		this.block = block;
+		this.testBlock = test;
 	}
 
 	@Override
@@ -73,7 +73,7 @@ public class VolcanicBlockGenerator extends ClusterBasedGenerator {
 						
 						BlockState testState = world.getBlockState(testPos);
 						
-						if(testState.is(Blocks.LAVA))
+						if(testState.is(testBlock))
 							return new BlockPos[] { testPos };
 					}
 				}

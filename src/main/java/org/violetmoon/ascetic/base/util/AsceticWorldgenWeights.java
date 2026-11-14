@@ -1,0 +1,10 @@
+package org.violetmoon.ascetic.base.util;
+
+public class AsceticWorldgenWeights {
+
+	// UNDERGROUND_DECORATION
+	public static final int VOLCANIC_ROCKS_FIRST_PASS = 0;
+	public static final int VOLCANIC_ROCKS_SECOND_PASS = 1;
+	public static final int PRISMARINE_CAVES = 2;
+	
+}

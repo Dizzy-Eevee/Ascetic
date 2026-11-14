@@ -1,8 +1,9 @@
 package org.violetmoon.ascetic.content.repurposes.module;
 
 import org.violetmoon.ascetic.base.Ascetic;
+import org.violetmoon.ascetic.base.util.AsceticWorldgenWeights;
 import org.violetmoon.ascetic.content.removals.module.CreativeRemovalModule;
-import org.violetmoon.ascetic.content.repurposes.gen.VolcanicBlockGenerator;
+import org.violetmoon.ascetic.content.repurposes.gen.BlockSpottingUndergroundGenerator;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.config.type.ClusterSizeConfig;
 import org.violetmoon.zeta.config.type.CompoundBiomeConfig;
@@ -52,8 +53,11 @@ public class VolcanicRocksModule extends ZetaModule {
 	
 	@LoadEvent
 	public void setup(ZCommonSetup event) {
-		WorldGenHandler.addGenerator(this, new VolcanicBlockGenerator(basaltClusters, Blocks.BASALT), Decoration.UNDERGROUND_DECORATION, (basaltHasPriority ? 0 : 1));
-		WorldGenHandler.addGenerator(this, new VolcanicBlockGenerator(blackstoneClusters, Blocks.BLACKSTONE), Decoration.UNDERGROUND_DECORATION, (basaltHasPriority ? 1 : 0));
+		int a = AsceticWorldgenWeights.VOLCANIC_ROCKS_FIRST_PASS;
+		int b = AsceticWorldgenWeights.VOLCANIC_ROCKS_SECOND_PASS;
+		
+		WorldGenHandler.addGenerator(this, new BlockSpottingUndergroundGenerator(basaltClusters, Blocks.BASALT, Blocks.LAVA), Decoration.UNDERGROUND_DECORATION, (basaltHasPriority ? a : b));
+		WorldGenHandler.addGenerator(this, new BlockSpottingUndergroundGenerator(blackstoneClusters, Blocks.BLACKSTONE, Blocks.LAVA), Decoration.UNDERGROUND_DECORATION, (basaltHasPriority ? b : a));
 	}
 	
 	private static ClusterSizeConfig makeNewConfig() {
