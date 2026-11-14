@@ -41,6 +41,9 @@ public class OverworldQuartzOreModule extends ZetaModule {
 		);
 	}
 	
+	// TODO generate this 
+	// TODO override quartz item's name
+	
 	@LoadEvent
 	public void register(ZRegister event) {
         CreativeTabManager.startChain(CreativeModeTabs.NATURAL_BLOCKS, true, false, Blocks.DEEPSLATE_COPPER_ORE);
