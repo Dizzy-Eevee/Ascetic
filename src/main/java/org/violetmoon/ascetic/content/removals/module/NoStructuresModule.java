@@ -8,11 +8,13 @@ import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
 import org.violetmoon.zeta.event.load.ZConfigChanged;
 import org.violetmoon.zeta.event.play.entity.living.ZLivingDrops;
+import org.violetmoon.zeta.event.play.entity.player.ZPlayerInteract;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.CreativeModeTab;
@@ -22,6 +24,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.block.Blocks;
 
 @ZetaLoadModule(category = Ascetic.MODULE_REMOVALS)
 public class NoStructuresModule extends ZetaModule {
@@ -31,6 +34,7 @@ public class NoStructuresModule extends ZetaModule {
 	@Config public static boolean alsoDisableWells = true;
 	@Config public static boolean alsoDisableMonsterRooms = true;
 	@Config public static boolean preventPotionDropping = true;
+	@Config public static boolean preventOpeningSmithingTable = true;
 	
 	public NoStructuresModule() {
 		CreativeRemovalModule.addModuleRemovals(this, null,
@@ -211,7 +215,8 @@ public class NoStructuresModule extends ZetaModule {
 				Items.VEX_SPAWN_EGG,
 				Items.BEETROOT,
 				Items.BEETROOT_SEEDS,
-				Items.BEETROOT_SOUP
+				Items.BEETROOT_SOUP,
+				Items.CAT_SPAWN_EGG
 		);
 		
 		CreativeRemovalModule.addModuleRemovals(this, () -> Ascetic.ZETA.modules.isEnabled(NoPatrolsModule.class),
@@ -238,6 +243,14 @@ public class NoStructuresModule extends ZetaModule {
 			PotionContents potion = s.getComponents().getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
 			return !potion.is(Potions.WATER);
 		});
+	}
+	
+	@PlayEvent
+	public void onUse(ZPlayerInteract.RightClickBlock event) {
+		if(preventOpeningSmithingTable && event.getLevel().getBlockState(event.getPos()).is(Blocks.SMITHING_TABLE)) {
+			event.setCancellationResult(InteractionResult.PASS);
+			event.cancel();	
+		}
 	}
 	
 	// from ChunkGeneratorMixin

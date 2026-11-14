@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 
 import org.violetmoon.ascetic.base.Ascetic;
 import org.violetmoon.zeta.client.event.play.ZClientTick;
+import org.violetmoon.zeta.client.event.play.ZGatherTooltipComponents;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
@@ -20,7 +21,10 @@ import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
 import com.google.common.collect.Sets;
+import com.mojang.datafixers.util.Either;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -34,6 +38,7 @@ public class CreativeRemovalModule extends ZetaModule {
 
 	@Config public static boolean removeFromCreative = true;
 	@Config public static boolean removeFromLootTables = true;
+	@Config public static boolean showOnTooltip = true;
 	
 	@Config(description = "Allow other modules to use this module's functionality to hide/remove items that get cut by their changes.")
 	public static boolean allowCrossModuleSignals = true;
@@ -46,7 +51,8 @@ public class CreativeRemovalModule extends ZetaModule {
 
 	private static Set<Item> removeFromCreativeItems = null;
 	private static Set<Item> safeguardInCreativeItems = null;
-
+	private static Set<Item> removedItems = null;
+	
 	private static boolean staticEnabled = false;
 	private static boolean tabsDirty = false;
 	
@@ -68,6 +74,18 @@ public class CreativeRemovalModule extends ZetaModule {
 		
 		if(allowCrossModuleSignals)
 			processModuleRemovals();
+	}
+	
+	@PlayEvent
+	public void onTooltip(ZGatherTooltipComponents event) {
+		if(!showOnTooltip)
+			return;
+		
+		ItemStack stack = event.getItemStack();
+		Item item = stack.getItem();
+		
+		if(removedItems.contains(item))
+			event.getTooltipElements().add(1, Either.left(Component.translatable("ascetic.tooltip.removed").withStyle(ChatFormatting.RED)));
 	}
 	
 	private static void processModuleRemovals() {
@@ -106,15 +124,24 @@ public class CreativeRemovalModule extends ZetaModule {
 				tabsDirty = updateCreativeTabs();
 		}
 		
+		
+		
 		private final boolean updateCreativeTabs() {
 			CreativeModeTab search = CreativeModeTabRegistry.getTab(ResourceLocation.withDefaultNamespace("search"));
 			if(search == null || search.getDisplayItems().isEmpty())
 				return false;
 			
+			removedItems = new HashSet<>();
 			List<CreativeModeTab> tabs = CreativeModeTabRegistry.getSortedCreativeModeTabs();
 			tabs.forEach(CreativeRemovalModule.Client::updateCreativeTab);
 			
 			updateCreativeTab(search);
+			
+			if(printRemovedItems) {
+				Ascetic.LOGGER.info("====== BEGIN CREATIVE REMOVED ITEMS =====");
+				removedItems.stream().map(Item::toString).forEach(Ascetic.LOGGER::info);
+				Ascetic.LOGGER.info("====== END CREATIVE REMOVED ITEMS =====");
+			}
 			
 			return true;
 		}
@@ -123,11 +150,7 @@ public class CreativeRemovalModule extends ZetaModule {
 			List<ItemStack> removals = tab.getDisplayItems().stream().filter(CreativeRemovalModule.Client::isFilteredStack).collect(Collectors.toList());
 			tab.getDisplayItems().removeAll(removals);
 			
-			if(printRemovedItems) {
-				Ascetic.LOGGER.info("====== BEGIN CREATIVE REMOVED ITEMS =====");
-				removals.stream().map(ItemStack::getItem).map(Item::toString).collect(Collectors.toSet()).forEach(Ascetic.LOGGER::info);
-				Ascetic.LOGGER.info("====== END CREATIVE REMOVED ITEMS =====");
-			}
+			removals.stream().map(ItemStack::getItem).forEach(removedItems::add);
 		}
 		
 		public static List<ItemStack> updateCreativeSearch(List<ItemStack> og) {
