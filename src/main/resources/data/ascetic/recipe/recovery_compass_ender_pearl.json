@@ -1,0 +1,20 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+	  {
+	    "item": "minecraft:compass"
+	  },
+	  {
+	    "item": "minecraft:ender_pearl"
+	  }
+	],
+  "result": {
+    "id": "minecraft:recovery_compass"
+  },
+	"neoforge:conditions": [
+	  {
+	      "type": "zeta:flag",
+	      "flag": "craftable_recovery_compass"
+	  }
+	]
+}
