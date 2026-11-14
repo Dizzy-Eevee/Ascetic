@@ -123,8 +123,11 @@ public class PrismarineCavesModule extends ZetaModule {
 		BlockPos nearbyPrismarine = isNearPrismarine(living);
 		boolean near = nearbyPrismarine != null;
 		
-		if(applyWaterBreathingWhenNearPrismarine && near)
+		if(applyWaterBreathingWhenNearPrismarine && near) {
 			updatePotionEffect(living, MobEffects.WATER_BREATHING, 0);
+			
+			living.setAirSupply(Math.min(living.getMaxAirSupply(), living.getAirSupply() + 1));
+		}
 		
 		
 		if(overrideSubmergedMiningSpeedWhenNearPrismarine)
