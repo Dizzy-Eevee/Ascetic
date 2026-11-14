@@ -3,6 +3,7 @@ package org.violetmoon.ascetic.content.repurposes.module;
 import org.violetmoon.ascetic.base.Ascetic;
 import org.violetmoon.ascetic.base.config.DimensionConditionalBlockSet;
 import org.violetmoon.ascetic.base.util.AsceticWorldgenWeights;
+import org.violetmoon.ascetic.content.removals.module.CreativeRemovalModule;
 import org.violetmoon.ascetic.content.repurposes.gen.BlockSpottingUndergroundGenerator;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.config.type.ClusterSizeConfig;
@@ -22,15 +23,19 @@ import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep.Decoration;
@@ -64,8 +69,33 @@ public class PrismarineCavesModule extends ZetaModule {
 
 	@Config public static int effectRange = 10;
 	
+	@Config(flag = "alternate_prismarine_recipes") public static boolean addAlternatePrismarineRecipes = true;
+	
+	public static TagKey<Block> prismarineBlocksTag;
+	
+	public PrismarineCavesModule() {
+		CreativeRemovalModule.addModuleSafeguards(this, null, 
+				Items.PRISMARINE,
+				Items.PRISMARINE_SLAB,
+				Items.PRISMARINE_STAIRS,
+				Items.PRISMARINE_WALL
+		);
+		
+		CreativeRemovalModule.addModuleSafeguards(this, () -> addAlternatePrismarineRecipes, 
+				Items.DARK_PRISMARINE,
+				Items.DARK_PRISMARINE_SLAB,
+				Items.DARK_PRISMARINE_STAIRS,
+				Items.PRISMARINE_BRICKS,
+				Items.PRISMARINE_BRICK_SLAB,
+				Items.PRISMARINE_BRICK_STAIRS,
+				Items.SEA_LANTERN
+		);
+	}
+	
 	@LoadEvent
 	public void setup(ZCommonSetup event) {
+		prismarineBlocksTag = BlockTags.create(Ascetic.asResource("prismarine_blocks"));
+		
 		WorldGenHandler.addGenerator(this, new BlockSpottingUndergroundGenerator(clusters, blocksToReplace, Blocks.PRISMARINE, Blocks.WATER), Decoration.UNDERGROUND_DECORATION, AsceticWorldgenWeights.PRISMARINE_CAVES);
 	}
 	
@@ -74,7 +104,7 @@ public class PrismarineCavesModule extends ZetaModule {
 		if(!applyWaterBreathingWhenNearPrismarine && !overrideSubmergedMiningSpeedWhenNearPrismarine)
 			return;
 		
-		if(!(event.getEntity() instanceof Player)) // TODO for testing purposes, replace with LivingEntity
+		if(!(event.getEntity() instanceof LivingEntity)) 
 			return;
 		
 		LivingEntity living = (LivingEntity) event.getEntity();
@@ -83,8 +113,11 @@ public class PrismarineCavesModule extends ZetaModule {
 		if(applyWaterBreathingWhenNearPrismarine && near)
 			updatePotionEffect(living, MobEffects.WATER_BREATHING, 0);
 		
+		
 		if(overrideSubmergedMiningSpeedWhenNearPrismarine)
 			updateAttributeModifier(living, near);
+		
+		// TODO some particles here to indicate whats happening
 	}
 	
 	private boolean isNearPrismarine(LivingEntity entity) {
@@ -95,8 +128,11 @@ public class PrismarineCavesModule extends ZetaModule {
 			for(int i = 0; i < effectRange; i++) {
 				BlockPos test = source.relative(dir, i);
 				BlockState stateAt = level.getBlockState(test);
-				if(stateAt.is(Blocks.PRISMARINE)) // TODO replace with tag for the prismarine blocks
+				if(stateAt.is(prismarineBlocksTag))
 					return true;
+				
+				if(stateAt.isSolid())
+					break;
 			}
 		
 		return false;
@@ -115,7 +151,9 @@ public class PrismarineCavesModule extends ZetaModule {
 		
 		if(inCavePrior != nearPrismarine) {
 			double modifier = (nearPrismarine ? underwaterSpeedUp : 0);
-			entity.getAttribute(Attributes.SUBMERGED_MINING_SPEED).addOrReplacePermanentModifier(new AttributeModifier(ATTRIBUTE_ID, modifier, Operation.ADD_VALUE));
+			AttributeInstance instance = entity.getAttribute(Attributes.SUBMERGED_MINING_SPEED);
+			if(instance != null)
+				instance.addOrReplacePermanentModifier(new AttributeModifier(ATTRIBUTE_ID, modifier, Operation.ADD_VALUE));
 			
 			cmp.putBoolean(TAG_IN_PRISMARINE_CAVE, nearPrismarine);
 		}

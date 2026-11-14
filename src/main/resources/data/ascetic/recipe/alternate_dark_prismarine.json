@@ -1,0 +1,42 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"ingredients": [
+	  {
+	    "item": "minecraft:prismarine"
+	  },
+	  {
+	    "item": "minecraft:prismarine"
+	  },
+	  {
+	    "item": "minecraft:prismarine"
+	  },
+	  {
+	    "item": "minecraft:prismarine"
+	  },
+	  {
+	    "item": "minecraft:prismarine"
+	  },
+	  {
+	    "item": "minecraft:prismarine"
+	  },
+	  {
+	    "item": "minecraft:prismarine"
+	  },
+	  {
+	    "item": "minecraft:prismarine"
+	  },
+	  {
+	    "item": "minecraft:black_dye"
+	  }
+	],
+  "result": {
+    "id": "minecraft:dark_prismarine",
+	"count": 8
+  },
+	"neoforge:conditions": [
+	  {
+	      "type": "zeta:flag",
+	      "flag": "alternate_prismarine_recipes"
+	  }
+	]
+}

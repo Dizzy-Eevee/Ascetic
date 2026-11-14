@@ -17,7 +17,8 @@
 	}
   },
   "result": {
-    "id": "minecraft:redstone_lamp"
+    "id": "minecraft:redstone_lamp",
+	"count": 2
   },
 	"neoforge:conditions": [
 	  {

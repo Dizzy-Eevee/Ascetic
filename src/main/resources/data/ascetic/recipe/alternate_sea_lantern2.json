@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GPG",
+    "GTP",
+    "GPG"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:prismarine"
+    },
+    "T": {
+      "item": "minecraft:torch"
+    },
+	"G": {
+      "item": "minecraft:glass_pane"
+	}
+  },
+  "result": {
+    "id": "minecraft:sea_lantern",
+	"count": 2
+  },
+	"neoforge:conditions": [
+	  {
+	      "type": "zeta:flag",
+	      "flag": "alternate_prismarine_recipes"
+	  }
+	]
+}
