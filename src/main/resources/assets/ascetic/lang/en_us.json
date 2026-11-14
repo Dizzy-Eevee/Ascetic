@@ -1,5 +1,10 @@
 {
 	"ascetic.gui.grindstone": "Repair",
 	
-	"ascetic.tooltip.path": "Pathway"
+	"ascetic.tooltip.path": "Pathway",
+	
+	"item.minecraft.quartz_overriden": "Quartz",
+	
+	"block.ascetic.quartz_ore": "Quartz Ore",
+	"block.ascetic.deepslate_quartz_ore": "Deepslate Quartz Ore"
 }
