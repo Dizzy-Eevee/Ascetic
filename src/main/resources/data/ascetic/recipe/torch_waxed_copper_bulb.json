@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "CTC",
+    " R "
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "T": {
+      "item": "minecraft:torch"
+    },
+	"C": {
+      "item": "minecraft:waxed_copper_block"
+	}
+  },
+  "result": {
+    "id": "minecraft:waxed_copper_bulb"
+  },
+	"neoforge:conditions": [
+	  {
+	      "type": "zeta:flag",
+	      "flag": "torch_lamps"
+	  }
+	]
+}
