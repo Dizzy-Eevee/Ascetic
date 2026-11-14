@@ -4,6 +4,7 @@ import org.violetmoon.ascetic.base.Ascetic;
 import org.violetmoon.ascetic.content.removals.module.CreativeRemovalModule;
 import org.violetmoon.ascetic.content.repurposes.block.QuartzOreBlock;
 import org.violetmoon.zeta.event.bus.LoadEvent;
+import org.violetmoon.zeta.event.load.ZConfigChanged;
 import org.violetmoon.zeta.event.load.ZRegister;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
@@ -42,7 +43,11 @@ public class OverworldQuartzOreModule extends ZetaModule {
 	}
 	
 	// TODO generate this 
-	// TODO override quartz item's name
+	
+	@LoadEvent
+	public void configChanged(ZConfigChanged event) {
+		zeta().nameChanger.changeItem(Items.QUARTZ, "item.ascetic.quartz_override", isEnabled());
+	}
 	
 	@LoadEvent
 	public void register(ZRegister event) {
