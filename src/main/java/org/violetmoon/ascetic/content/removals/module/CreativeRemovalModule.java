@@ -10,16 +10,16 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
 import org.violetmoon.ascetic.base.Ascetic;
+import org.violetmoon.zeta.client.event.play.ZClientTick;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
 import org.violetmoon.zeta.event.load.ZCommonSetup;
 import org.violetmoon.zeta.event.load.ZConfigChanged;
-import org.violetmoon.zeta.event.play.entity.player.ZPlayerTick;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
-import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
@@ -70,53 +70,6 @@ public class CreativeRemovalModule extends ZetaModule {
 			processModuleRemovals();
 	}
 	
-	@PlayEvent // TODO the timing for this is wack and should be moved to a clientside event handler
-	public void loadComplete(ZPlayerTick.End event) {
-		if(!tabsDirty)
-			tabsDirty = updateCreativeTabs();
-	}
-	
-	public static List<ItemStack> updateCreativeSearch(List<ItemStack> og) {
-		if(!staticEnabled || !removeFromCreative)
-			return og;
-		
-		og.removeIf(CreativeRemovalModule::isFilteredStack);
-		return og;
-	}
-	
-	private final boolean updateCreativeTabs() {
-		CreativeModeTab search = CreativeModeTabRegistry.getTab(ResourceLocation.withDefaultNamespace("search"));
-		if(search == null || search.getDisplayItems().isEmpty())
-			return false;
-		
-		List<CreativeModeTab> tabs = CreativeModeTabRegistry.getSortedCreativeModeTabs();
-		tabs.forEach(CreativeRemovalModule::updateCreativeTab);
-		
-		updateCreativeTab(search);
-		
-		return true;
-	}
-	
-	private static void updateCreativeTab(CreativeModeTab tab) {
-		List<ItemStack> removals = tab.getDisplayItems().stream().filter(CreativeRemovalModule::isFilteredStack).collect(Collectors.toList());
-		tab.getDisplayItems().removeAll(removals);
-		
-		if(printRemovedItems)
-			removals.stream().map(ItemStack::getItem).collect(Collectors.toSet()).forEach(System.out::println);
-	}
-	
-	private static boolean isFilteredStack(ItemStack stack) {
-		return stack != null && isRemoved(stack) && !isSafeguarded(stack);
-	}
-	
-	private static boolean isRemoved(ItemStack stack) {
-		return removeFromCreativeItems.contains(stack.getItem()) || stack.is(creativeRemoveTag);
-	}
-	
-	private static boolean isSafeguarded(ItemStack stack) {
-		return safeguardInCreativeItems.contains(stack.getItem()) || stack.is(creativeSafeguardTag);
-	}
-	
 	private static void processModuleRemovals() {
 		for(GuardedItemSet mr : moduleRemovals)
 			if(mr.guard().get())
@@ -132,7 +85,7 @@ public class CreativeRemovalModule extends ZetaModule {
 		if(guard != null)
 			compositeGuard = () -> source.isEnabled() && guard.get();
 		
-		GuardedItemSet mr = new GuardedItemSet(compositeGuard, Lists.newArrayList(creativeItems));
+		GuardedItemSet mr = new GuardedItemSet(compositeGuard, Sets.newHashSet(creativeItems));
 		target.add(mr);	
 	}
 	
@@ -144,6 +97,58 @@ public class CreativeRemovalModule extends ZetaModule {
 		addGuardedItemSet(source, guard, moduleSafeguards, creativeItems);
 	}
 	
-	public static record GuardedItemSet(Supplier<Boolean> guard, List<Item> creativeItems) {}
+	@ZetaLoadModule(clientReplacement = true)
+	public static class Client extends CreativeRemovalModule {
+		
+		@PlayEvent 
+		public void loadComplete(ZClientTick.End event) {
+			if(!tabsDirty)
+				tabsDirty = updateCreativeTabs();
+		}
+		
+		private final boolean updateCreativeTabs() {
+			CreativeModeTab search = CreativeModeTabRegistry.getTab(ResourceLocation.withDefaultNamespace("search"));
+			if(search == null || search.getDisplayItems().isEmpty())
+				return false;
+			
+			List<CreativeModeTab> tabs = CreativeModeTabRegistry.getSortedCreativeModeTabs();
+			tabs.forEach(CreativeRemovalModule.Client::updateCreativeTab);
+			
+			updateCreativeTab(search);
+			
+			return true;
+		}
+		
+		private static void updateCreativeTab(CreativeModeTab tab) {
+			List<ItemStack> removals = tab.getDisplayItems().stream().filter(CreativeRemovalModule.Client::isFilteredStack).collect(Collectors.toList());
+			tab.getDisplayItems().removeAll(removals);
+			
+			if(printRemovedItems)
+				removals.stream().map(ItemStack::getItem).collect(Collectors.toSet()).forEach(System.out::println);
+		}
+		
+		public static List<ItemStack> updateCreativeSearch(List<ItemStack> og) {
+			if(!staticEnabled || !removeFromCreative)
+				return og;
+			
+			og.removeIf(CreativeRemovalModule.Client::isFilteredStack);
+			return og;
+		}
+		
+		private static boolean isFilteredStack(ItemStack stack) {
+			return stack != null && isRemoved(stack) && !isSafeguarded(stack);
+		}
+		
+		private static boolean isRemoved(ItemStack stack) {
+			return removeFromCreativeItems.contains(stack.getItem()) || stack.is(creativeRemoveTag);
+		}
+		
+		private static boolean isSafeguarded(ItemStack stack) {
+			return safeguardInCreativeItems.contains(stack.getItem()) || stack.is(creativeSafeguardTag);
+		}
+		
+	}
+	
+	public static record GuardedItemSet(Supplier<Boolean> guard, Set<Item> creativeItems) {}
 	
 }

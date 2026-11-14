@@ -16,7 +16,7 @@ public class CreativeModeInventoryScreenMixin {
 
 	@ModifyExpressionValue(method = "refreshSearchResults", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/searchtree/SearchTree;search(Ljava/lang/String;)Ljava/util/List;"))
 	public List<ItemStack> modifySearch(List<ItemStack> og) {
-		return CreativeRemovalModule.updateCreativeSearch(og);
+		return CreativeRemovalModule.Client.updateCreativeSearch(og);
 	}
 
 }
