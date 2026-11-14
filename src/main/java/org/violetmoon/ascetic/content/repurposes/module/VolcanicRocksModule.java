@@ -20,30 +20,8 @@ import net.minecraft.world.level.levelgen.GenerationStep.Decoration;
 @ZetaLoadModule(category = Ascetic.MODULE_REPURPOSES)
 public class VolcanicRocksModule extends ZetaModule {
 
-	@Config public static ClusterSizeConfig blackstoneClusters = ClusterSizeConfig.builder()
-			.dimensions(new DimensionConfig(false, "minecraft:overworld"))
-			.biomes(CompoundBiomeConfig.fromBiomeReslocs(true, ""))
-			.rarity(5)
-			.horizontalSize(18)
-			.verticalSize(12)
-			.horizontalVariation(4)
-			.verticalVariation(2)
-			.minYLevel(-60)
-			.maxYLevel(-25)
-			.build();
-	
-
-	@Config public static ClusterSizeConfig basaltClusters = ClusterSizeConfig.builder()
-			.dimensions(new DimensionConfig(false, "minecraft:overworld"))
-			.biomes(CompoundBiomeConfig.fromBiomeReslocs(true, ""))
-			.rarity(5)
-			.horizontalSize(18)
-			.verticalSize(12)
-			.horizontalVariation(4)
-			.verticalVariation(2)
-			.minYLevel(-60)
-			.maxYLevel(-25)
-			.build();
+	@Config public static ClusterSizeConfig blackstoneClusters = makeNewConfig();
+	@Config public static ClusterSizeConfig basaltClusters = makeNewConfig();
 	
 	@Config(description = "Set to false to make Blackstone generate over Basalt in an instance where both types are spawning at the same place. The default is that Basalt generates over Blackstone.")
 	private static boolean basaltHasPriority = true;
@@ -77,5 +55,19 @@ public class VolcanicRocksModule extends ZetaModule {
 		WorldGenHandler.addGenerator(this, new VolcanicBlockGenerator(basaltClusters, Blocks.BASALT), Decoration.UNDERGROUND_DECORATION, (basaltHasPriority ? 0 : 1));
 		WorldGenHandler.addGenerator(this, new VolcanicBlockGenerator(blackstoneClusters, Blocks.BLACKSTONE), Decoration.UNDERGROUND_DECORATION, (basaltHasPriority ? 1 : 0));
 	}
-
+	
+	private static ClusterSizeConfig makeNewConfig() {
+		return ClusterSizeConfig.builder()
+				.dimensions(new DimensionConfig(false, "minecraft:overworld"))
+				.biomes(CompoundBiomeConfig.fromBiomeReslocs(true, ""))
+				.rarity(3)
+				.horizontalSize(20)
+				.verticalSize(12)
+				.horizontalVariation(6)
+				.verticalVariation(2)
+				.minYLevel(-60)
+				.maxYLevel(-10)
+				.build();
+	}
+	
 }

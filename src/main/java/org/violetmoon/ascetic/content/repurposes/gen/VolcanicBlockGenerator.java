@@ -84,12 +84,4 @@ public class VolcanicBlockGenerator extends ClusterBasedGenerator {
 		return new BlockPos[0];
 	}
 
-	// attempt for a hard-to-trigger zeta crash regarding loading illegal chunks  
-	@Override
-	public Holder<Biome> getBiome(LevelAccessor world, BlockPos pos, boolean offset) {
-		// dont need the logic in this context since it's always false
-		BlockPos testPos = pos; //offset ? new BlockPos(pos.getX(), world.getMaxBuildHeight() - 1, pos.getZ()) : pos;
-		return world.getUncachedNoiseBiome(QuartPos.fromBlock(testPos.getX()), QuartPos.fromBlock(testPos.getY()), QuartPos.fromBlock(testPos.getZ()));
-	}
-
 }
