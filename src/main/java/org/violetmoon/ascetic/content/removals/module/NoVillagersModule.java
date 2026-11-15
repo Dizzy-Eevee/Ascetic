@@ -80,7 +80,7 @@ public class NoVillagersModule extends ZetaModule {
 	
 	@PlayEvent
 	public void onLootTableLoad(ZLootTableLoad event) {
-		if(alsoDisableEmeralds && event.getName().equals(BuiltInLootTables.CAT_MORNING_GIFT.location()))
+		if(alsoDisableEmeralds)
 			LootTableUtil.removeItemFromLootTable(event, Items.EMERALD);
 	}
 	
