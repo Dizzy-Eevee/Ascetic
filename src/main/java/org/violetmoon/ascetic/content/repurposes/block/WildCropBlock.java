@@ -10,16 +10,24 @@ import org.violetmoon.zeta.util.BooleanSuppliers;
 
 import com.mojang.serialization.MapCodec;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WildCropBlock extends BushBlock implements IZetaBlock {
 
 	private final @Nullable ZetaModule module;
 	private BooleanSupplier enabledSupplier = BooleanSuppliers.TRUE;
+	
+	private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 14.0, 15.0);
 
 	public WildCropBlock(String regname, ZetaModule module) {
 		super(BlockBehaviour.Properties.of()
@@ -34,6 +42,11 @@ public class WildCropBlock extends BushBlock implements IZetaBlock {
 		module.zeta().registry.registerBlock(this, regname, false);
 		module.zeta().renderLayerRegistry.put(this, RenderLayerRegistry.Layer.CUTOUT);
 	}
+	
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
 
 	@Override
 	public WildCropBlock setCondition(BooleanSupplier enabledSupplier) {
