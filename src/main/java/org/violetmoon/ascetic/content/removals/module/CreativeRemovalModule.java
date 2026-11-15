@@ -37,7 +37,6 @@ import net.neoforged.neoforge.common.CreativeModeTabRegistry;
 public class CreativeRemovalModule extends ZetaModule {
 
 	@Config public static boolean removeFromCreative = true;
-	@Config public static boolean removeFromLootTables = true;
 	@Config public static boolean showOnTooltip = true;
 	
 	@Config(description = "Allow other modules to use this module's functionality to hide/remove items that get cut by their changes.")

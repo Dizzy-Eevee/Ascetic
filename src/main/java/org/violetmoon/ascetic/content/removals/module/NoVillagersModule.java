@@ -12,6 +12,7 @@ import org.violetmoon.zeta.event.play.loading.ZLootTableLoad;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.OreFeatures;
@@ -24,7 +25,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 @ZetaLoadModule(category = Ascetic.MODULE_REMOVALS)
 public class NoVillagersModule extends ZetaModule {
@@ -80,10 +80,12 @@ public class NoVillagersModule extends ZetaModule {
 	
 	@PlayEvent
 	public void onLootTableLoad(ZLootTableLoad event) {
-		if(alsoDisableEmeralds)
-			LootTableUtil.removeItemFromLootTable(event, Items.EMERALD);
+		if(alsoDisableEmeralds) {
+			Holder<Item> emerald = Items.EMERALD.builtInRegistryHolder();
+			Holder<Item> emeraldBlock = Items.EMERALD_BLOCK.builtInRegistryHolder();
+			LootTableUtil.removeItemFromLootTable(event, (h) -> h.is(emerald) || h.is(emeraldBlock));
+		}
 	}
-	
 	
 	public static ItemStack replaceFoxItem(ItemStack og) {
 		if(!staticEnabled || !alsoDisableEmeralds || og.getItem() != Items.EMERALD)
