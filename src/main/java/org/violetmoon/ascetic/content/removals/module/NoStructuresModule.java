@@ -3,12 +3,14 @@ package org.violetmoon.ascetic.content.removals.module;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.violetmoon.ascetic.base.Ascetic;
+import org.violetmoon.ascetic.base.util.LootTableUtil;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
 import org.violetmoon.zeta.event.load.ZConfigChanged;
 import org.violetmoon.zeta.event.play.entity.living.ZLivingDrops;
 import org.violetmoon.zeta.event.play.entity.player.ZPlayerInteract;
+import org.violetmoon.zeta.event.play.loading.ZLootTableLoad;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
@@ -228,6 +230,14 @@ public class NoStructuresModule extends ZetaModule {
 	@LoadEvent
 	public void configChanged(ZConfigChanged event) {
 		staticEnabled = isEnabled();
+	}
+	
+	@PlayEvent
+	public void onLootTableLoad(ZLootTableLoad event) {
+		if(!preventPotionDropping)
+			return;
+			
+		LootTableUtil.removeItemFromLootTable(event, Items.TIPPED_ARROW);
 	}
 	
 	@PlayEvent
