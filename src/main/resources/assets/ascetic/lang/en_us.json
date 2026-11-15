@@ -7,5 +7,7 @@
 	"item.ascetic.quartz_override": "Quartz",
 	
 	"block.ascetic.quartz_ore": "Quartz Ore",
-	"block.ascetic.deepslate_quartz_ore": "Deepslate Quartz Ore"
+	"block.ascetic.deepslate_quartz_ore": "Deepslate Quartz Ore",
+	"block.ascetic.wild_potato": "Wild Potato",
+	"block.ascetic.wild_carrot": "Wild Carrot"
 }
