@@ -10,4 +10,8 @@ public class AsceticWorldgenWeights {
 	// UNDERGROUND_ORES
 	public static final int QUARTZ_ORE = 0;
 	
+	// VEGETAL_DECORATION
+	public static final int WILD_CARROT = 0;
+	public static final int WILD_POTATO = 1;
+	
 }
