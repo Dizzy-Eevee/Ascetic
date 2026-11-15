@@ -77,7 +77,7 @@ public class CreativeRemovalModule extends ZetaModule {
 	
 	@PlayEvent
 	public void onTooltip(ZGatherTooltipComponents event) {
-		if(!showOnTooltip)
+		if(!showOnTooltip || removedItems == null)
 			return;
 		
 		ItemStack stack = event.getItemStack();
