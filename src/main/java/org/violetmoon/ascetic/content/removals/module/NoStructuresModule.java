@@ -228,7 +228,7 @@ public class NoStructuresModule extends ZetaModule {
 				Items.PILLAGER_SPAWN_EGG
 		);
 		
-		CreativeRemovalModule.addModuleRemovals(this, () -> removeNautilusShellFromFishing),
+		CreativeRemovalModule.addModuleRemovals(this, () -> removeNautilusShellFromFishing,
 				Items.NAUTILUS_SHELL
 		);
 	}
