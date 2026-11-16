@@ -5,6 +5,7 @@ import java.util.List;
 import org.violetmoon.ascetic.base.Ascetic;
 import org.violetmoon.ascetic.base.util.LootTableUtil;
 import org.violetmoon.zeta.client.event.play.ZRenderGuiOverlay;
+import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
 import org.violetmoon.zeta.event.load.ZConfigChanged;
@@ -30,7 +31,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 @ZetaLoadModule(category = Ascetic.MODULE_REMOVALS)
@@ -38,6 +38,9 @@ public class NoExperienceModule extends ZetaModule {
 	
 	public static boolean staticEnabled;
 	
+	@Config public static boolean proactivelyRemoveEnchants = true;
+	@Config public static boolean removeFromLootTables = true;
+
 	public NoExperienceModule() {
 		CreativeRemovalModule.addModuleRemovals(this, null,
 				Items.ENCHANTING_TABLE,
@@ -59,14 +62,14 @@ public class NoExperienceModule extends ZetaModule {
 	
 	@PlayEvent
 	public void livingTick(ZLivingTick event) {
-		if(event.getEntity() instanceof LivingEntity living)
+		if(proactivelyRemoveEnchants && event.getEntity() instanceof LivingEntity living)
 			for(EquipmentSlot s : EquipmentSlot.values())
 				disenchant(living.getItemBySlot(s));
 	}
 	
 	@PlayEvent
 	public void onLootTableLoad(ZLootTableLoad event) {
-		if(event.getName().equals(BuiltInLootTables.FISHING_TREASURE.location()))
+		if(removeFromLootTables)
 			LootTableUtil.removeItemFromLootTable(event, Items.BOOK); // enchanted books aren't in the loot table, it's book with a function
 	}
 	
