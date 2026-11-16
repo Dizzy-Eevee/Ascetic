@@ -65,7 +65,7 @@ public class NewHungerSystemModule extends ZetaModule {
 			int adrenaline = timestamp - lastDamage;
 			boolean underAdrenaline = adrenaline < adrenalineTimer;
 			
-			if(banked > 0 && underAdrenaline)
+			if(underAdrenaline)
 				targetSaturation = 0F; // food bar moves to signify healing hasn't started but will soon
 			
 			if(effectiveHp < maxHp) { // if the player is starving, no healing can happen
