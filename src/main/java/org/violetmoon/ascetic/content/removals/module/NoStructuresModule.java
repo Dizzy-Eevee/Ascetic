@@ -27,6 +27,7 @@ import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 @ZetaLoadModule(category = Ascetic.MODULE_REMOVALS)
 public class NoStructuresModule extends ZetaModule {
@@ -36,7 +37,8 @@ public class NoStructuresModule extends ZetaModule {
 	@Config public static boolean alsoDisableWells = true;
 	@Config public static boolean alsoDisableMonsterRooms = true;
 	@Config public static boolean preventPotionDropping = true;
-	@Config public static boolean preventOpeningSmithingTable = true;
+	@Config public static boolean removeNautilusShellFromFishing = true;
+	@Config public static boolean preventOpeningSmithingTable = false;
 	
 	public NoStructuresModule() {
 		CreativeRemovalModule.addModuleRemovals(this, null,
@@ -225,6 +227,10 @@ public class NoStructuresModule extends ZetaModule {
 				Items.OMINOUS_BOTTLE,
 				Items.PILLAGER_SPAWN_EGG
 		);
+		
+		CreativeRemovalModule.addModuleRemovals(this, () -> removeNautilusShellFromFishing),
+				Items.NAUTILUS_SHELL
+		);
 	}
 	
 	@LoadEvent
@@ -234,10 +240,11 @@ public class NoStructuresModule extends ZetaModule {
 	
 	@PlayEvent
 	public void onLootTableLoad(ZLootTableLoad event) {
-		if(!preventPotionDropping)
-			return;
-			
-		LootTableUtil.removeItemFromLootTable(event, Items.TIPPED_ARROW);
+		if(removeNautilusShellFromFishing && event.getName().equals(BuiltInLootTables.FISHING_TREASURE.location()))
+			LootTableUtil.removeItemFromLootTable(event, Items.NAUTILUS_SHELL);
+		
+		if(preventPotionDropping)
+			LootTableUtil.removeItemFromLootTable(event, Items.TIPPED_ARROW);
 	}
 	
 	@PlayEvent
