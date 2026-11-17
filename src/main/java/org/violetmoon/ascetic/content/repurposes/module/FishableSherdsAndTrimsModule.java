@@ -35,11 +35,14 @@ public class FishableSherdsAndTrimsModule extends ZetaModule {
 
 	@Config public static int sherdWeight = 1;
 	@Config public static int sherdQuality = 0;
+	
+	@Config public static boolean enableTrims = true;
+	@Config public static boolean enableSherds = true;
 
 	private static List<FishableEntry> fishableEntries = List.of();
 
 	public FishableSherdsAndTrimsModule() {
-		CreativeRemovalModule.addModuleSafeguards(this, null,
+		CreativeRemovalModule.addModuleSafeguards(this, () -> enableTrims,
 				Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE,
 				Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE,
 				Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE,
@@ -55,8 +58,10 @@ public class FishableSherdsAndTrimsModule extends ZetaModule {
 				Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE,
 				Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE,
 				Items.SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE,
-				Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE,
-
+				Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE
+		);
+	
+		CreativeRemovalModule.addModuleSafeguards(this, () -> enableSherds,
 				Items.ARCHER_POTTERY_SHERD,
 				Items.MINER_POTTERY_SHERD,
 				Items.PRIZE_POTTERY_SHERD,
@@ -142,10 +147,13 @@ public class FishableSherdsAndTrimsModule extends ZetaModule {
 			return;
 
 		for(FishableEntry entry : fishableEntries)
-			if(entry.isTrim())
-				addItem(event, entry.biomes(), trimWeight, trimQuality, entry.item());
-			else
-				addItem(event, entry.biomes(), sherdWeight, sherdQuality, entry.item());
+			if(entry.isTrim()) {
+				if(enableTrims)
+					addItem(event, entry.biomes(), trimWeight, trimQuality, entry.item());
+			} else {
+				if(enableSherds)
+					addItem(event, entry.biomes(), sherdWeight, sherdQuality, entry.item());
+			}
 	}
 
 	private void addTrim(List<FishableEntry> entries, String tag, Item item) {
