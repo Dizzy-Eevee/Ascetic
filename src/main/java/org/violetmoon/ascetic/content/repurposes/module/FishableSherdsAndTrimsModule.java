@@ -48,6 +48,8 @@ public class FishableSherdsAndTrimsModule extends ZetaModule {
 				Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE,
 				Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE,
 				Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE,
+				Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE,
 				Items.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE,
 				Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE,
 				Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE,
@@ -85,7 +87,6 @@ public class FishableSherdsAndTrimsModule extends ZetaModule {
 	public void setup(ZCommonSetup event) {
 		List<FishableEntry> entries = new ArrayList<>();
 
-		// TODO snout and rib
 		addTrim(entries, "tide", Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE);
 		addTrim(entries, "sentry", Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE);
 		addTrim(entries, "vex", Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE);
@@ -94,6 +95,8 @@ public class FishableSherdsAndTrimsModule extends ZetaModule {
 		addTrim(entries, "dune", Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE);
 		addTrim(entries, "ward", Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE);
 		addTrim(entries, "silence", Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE);
+		addTrim(entries, "snout", Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE);
+		addTrim(entries, "rib", Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE);
 		addTrim(entries, "flow", Items.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE);
 		addTrim(entries, "bolt", Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE);
 		addTrim(entries, "wayfinder", Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE);
