@@ -36,8 +36,11 @@ public class FishableSherdsAndTrimsModule extends ZetaModule {
 	@Config public static int sherdWeight = 1;
 	@Config public static int sherdQuality = 0;
 	
-	@Config public static boolean enableTrims = true;
-	@Config public static boolean enableSherds = true;
+	@Config(flag = "fishable_trims")
+	public static boolean enableTrims = true;
+	
+	@Config(flag = "fishable_sherds") 
+	public static boolean enableSherds = true;
 
 	private static List<FishableEntry> fishableEntries = List.of();
 
