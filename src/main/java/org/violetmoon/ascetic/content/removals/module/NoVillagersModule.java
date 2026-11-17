@@ -2,6 +2,7 @@ package org.violetmoon.ascetic.content.removals.module;
 
 import org.violetmoon.ascetic.base.Ascetic;
 import org.violetmoon.ascetic.base.util.LootTableUtil;
+import org.violetmoon.ascetic.base.util.OreRemover;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
@@ -14,7 +15,6 @@ import org.violetmoon.zeta.module.ZetaModule;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.OreFeatures;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -23,8 +23,6 @@ import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 
 @ZetaLoadModule(category = Ascetic.MODULE_REMOVALS)
 public class NoVillagersModule extends ZetaModule {
@@ -66,16 +64,10 @@ public class NoVillagersModule extends ZetaModule {
 	
 	@PlayEvent
 	public final void onServerReload(ZAddReloadListener e) {
-		ConfiguredFeature<?, ?> emeraldFeature = e.getRegistryAccess()
-				.registry(Registries.CONFIGURED_FEATURE)
-				.flatMap(reg -> reg.getOptional(OreFeatures.ORE_EMERALD))
-				.orElse(null);
-
-		if(emeraldFeature == null || !(emeraldFeature.config() instanceof OreConfiguration oreConfig))
-			return; // Maybe we interacted with the RegistryAccess too early?
-
-		if(isEnabled() && alsoDisableEmeralds)
-			oreConfig.size = 0;
+		if(!alsoDisableEmeralds)
+			return;
+		
+		OreRemover.removeOre(e, OreFeatures.ORE_EMERALD);
 	}
 	
 	@PlayEvent

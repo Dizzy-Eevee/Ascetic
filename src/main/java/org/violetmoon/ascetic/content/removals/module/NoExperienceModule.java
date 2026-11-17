@@ -5,10 +5,12 @@ import java.util.List;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.violetmoon.ascetic.base.Ascetic;
 import org.violetmoon.ascetic.base.util.LootTableUtil;
+import org.violetmoon.ascetic.base.util.OreRemover;
 import org.violetmoon.zeta.client.event.play.ZRenderGuiOverlay;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
+import org.violetmoon.zeta.event.load.ZAddReloadListener;
 import org.violetmoon.zeta.event.load.ZConfigChanged;
 import org.violetmoon.zeta.event.play.entity.ZEntityJoinLevel;
 import org.violetmoon.zeta.event.play.entity.living.ZLivingTick;
@@ -21,6 +23,8 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.features.OreFeatures;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -32,6 +36,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 @ZetaLoadModule(category = Ascetic.MODULE_REMOVALS)
@@ -39,6 +45,7 @@ public class NoExperienceModule extends ZetaModule {
 	
 	public static boolean staticEnabled;
 	
+	@Config public static boolean alsoDisableLapis = false;
 	@Config public static boolean proactivelyRemoveEnchants = true;
 	@Config public static boolean removeFromLootTables = true;
 
@@ -46,6 +53,13 @@ public class NoExperienceModule extends ZetaModule {
 		CreativeRemovalModule.addModuleRemovals(this, null,
 				Items.ENCHANTING_TABLE,
 				Items.ENCHANTED_BOOK
+		);
+		
+		CreativeRemovalModule.addModuleRemovals(this, () -> alsoDisableLapis,
+				Items.LAPIS_LAZULI,
+				Items.LAPIS_BLOCK,
+				Items.LAPIS_ORE,
+				Items.DEEPSLATE_LAPIS_ORE
 		);
 	}
 	
@@ -72,6 +86,15 @@ public class NoExperienceModule extends ZetaModule {
 	public void onLootTableLoad(ZLootTableLoad event) {
 		if(removeFromLootTables)
 			LootTableUtil.removeItemFromLootTable(event, Items.BOOK); // enchanted books aren't in the loot table, it's book with a function
+	}
+	
+	@PlayEvent
+	public final void onServerReload(ZAddReloadListener e) {
+		if(!alsoDisableLapis)
+			return;
+		
+		OreRemover.removeOre(e, OreFeatures.ORE_LAPIS);
+		OreRemover.removeOre(e, OreFeatures.ORE_LAPIS_BURIED);
 	}
 	
 	private void disenchant(ItemStack stack) {
