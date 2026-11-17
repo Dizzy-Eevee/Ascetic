@@ -2,6 +2,7 @@ package org.violetmoon.ascetic.content.removals.module;
 
 import java.util.List;
 
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.violetmoon.ascetic.base.Ascetic;
 import org.violetmoon.ascetic.base.util.LootTableUtil;
 import org.violetmoon.zeta.client.event.play.ZRenderGuiOverlay;
@@ -94,6 +95,13 @@ public class NoExperienceModule extends ZetaModule {
 		if(staticEnabled)
 			return 0;
 		return og;
+	}
+	
+	public static void nixLootEnchanting(ItemStack stack, CallbackInfoReturnable<ItemStack> cbi) {
+		if(staticEnabled) {
+			cbi.setReturnValue(stack);
+			cbi.cancel();
+		}
 	}
 	
 	@ZetaLoadModule(clientReplacement = true)

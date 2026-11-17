@@ -15,7 +15,9 @@
 	"PortalShapeMixin",
 	"AbstractHorseMixin",
 	"FoodDataMixin",
-	"CreativeModeTabsMixin"
+	"CreativeModeTabsMixin",
+	"EnchantRandomlyFunctionMixin",
+	"EnchantWithLevelsFunctionMixin"
   ],
   "client": [
    "client.AbstractContainerScreenMixin",
