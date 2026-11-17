@@ -36,6 +36,24 @@ public class LootTableUtil {
 		}
 	}
 	
+	public static void addMultipleItemsToLootTable(ZLootTableLoad event, List<LootPoolEntryContainer> entriesToAdd) {
+		LootTable table = event.getTable();
+
+		List<LootPool> pools = ((AccessorLootTable) table).zeta$getPools();
+		if (pools != null && !pools.isEmpty()) {
+			LootPool firstPool = pools.getFirst();
+			LootPoolEntryContainer[] entries = ((AccessorLootPool) firstPool).zeta$getLootPoolEntries().toArray(new LootPoolEntryContainer[0]);
+
+			LootPoolEntryContainer[] newEntries = new LootPoolEntryContainer[entries.length + entriesToAdd.size()];
+			System.arraycopy(entries, 0, newEntries, 0, entries.length);
+			
+			for(int i = 0; i < entriesToAdd.size(); i++)
+				newEntries[entries.length + i] = entriesToAdd.get(i);
+			
+			((AccessorLootPool) firstPool).zeta$setLootPoolEntries(List.of(newEntries));
+		}
+	}
+	
 	public static void removeItemFromLootTable(ZLootTableLoad event, Item item) {
 		removeItemFromLootTable(event, (h) -> h.is(item.builtInRegistryHolder()));
 	}
