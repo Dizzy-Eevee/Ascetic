@@ -25,13 +25,13 @@ public class HorseSimplificationModule extends ZetaModule {
 		staticEnabled = isEnabled();
 	}
 	
-	public static void setOffspringAttributes(AgeableMob parent, AbstractHorse child) {
+	public static void unrandomizeAttributes(AbstractHorse horse) {
 		if(!staticEnabled)
 			return;
 		
-		child.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(standardizedSpeed);
-		child.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(standardizedJumpHeight);
-		child.getAttribute(Attributes.MAX_HEALTH).setBaseValue(standardizedHealth);
+		horse.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(standardizedSpeed);
+		horse.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(standardizedJumpHeight);
+		horse.getAttribute(Attributes.MAX_HEALTH).setBaseValue(standardizedHealth);
 	}
 
 }
