@@ -58,7 +58,7 @@ public class PrismarineCavesModule extends ZetaModule {
 
 	@Config public static ClusterSizeConfig clusters = ClusterSizeConfig.builder()
 			.dimensions(new DimensionConfig(false, "minecraft:overworld"))
-			.biomes(CompoundBiomeConfig.fromBiomeTags(true, BiomeTags.HAS_OCEAN_MONUMENT))
+			.biomes(CompoundBiomeConfig.fromBiomeTags(false, BiomeTags.HAS_OCEAN_MONUMENT))
 			.rarity(10)
 			.horizontalSize(40)
 			.verticalSize(20)
