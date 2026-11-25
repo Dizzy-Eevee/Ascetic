@@ -10,13 +10,15 @@ import org.violetmoon.ascetic.content.repurposes.gen.LootTagResolverCondition;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
-import org.violetmoon.zeta.event.load.ZCommonSetup;
+import org.violetmoon.zeta.event.load.ZConfigChanged;
 import org.violetmoon.zeta.event.load.ZRegister;
 import org.violetmoon.zeta.event.play.loading.ZLootTableLoad;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -41,7 +43,15 @@ public class FishableSherdsAndTrimsModule extends ZetaModule {
 	
 	@Config(flag = "fishable_sherds") 
 	public static boolean enableSherds = true;
+	
+	@Config(description = "Additional trims to be made fishable. Format is namespace:id=name (eg. mymod:my_trim=my).\n"
+			+ "Make a tag in /data/ascetic/worldgen/biome/fishing/trims/name.json (eg my.json) to hold the biomes for each.")
+	public static List<String> extraTrims = new ArrayList<>();
 
+	@Config(description = "Additional sherds to be made fishable. Format is namespace:id=name (eg. mymod:my_sherd=my).\n"
+			+ "Make a tag in /data/ascetic/tags/worldgen/biome/fishing/sherds/name.json (eg my.json) to hold the biomes for each.")
+	public static List<String> extraSherds = new ArrayList<>();
+	
 	private static List<FishableEntry> fishableEntries = List.of();
 
 	public FishableSherdsAndTrimsModule() {
@@ -88,11 +98,11 @@ public class FishableSherdsAndTrimsModule extends ZetaModule {
 				Items.HOWL_POTTERY_SHERD,
 				Items.SHEAF_POTTERY_SHERD,
 				Items.SCRAPE_POTTERY_SHERD
-				);
+			);
 	}
 
 	@LoadEvent
-	public void setup(ZCommonSetup event) {
+	public void configChanged(ZConfigChanged event) {
 		List<FishableEntry> entries = new ArrayList<>();
 
 		addTrim(entries, "tide", Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE);
@@ -111,7 +121,9 @@ public class FishableSherdsAndTrimsModule extends ZetaModule {
 		addTrim(entries, "raiser", Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE);
 		addTrim(entries, "shaper", Items.SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE);
 		addTrim(entries, "host", Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE);
-
+		
+		addCustoms(entries, extraTrims, this::addTrim);
+		
 		addSherd(entries, "archer", Items.ARCHER_POTTERY_SHERD);
 		addSherd(entries, "miner", Items.MINER_POTTERY_SHERD);
 		addSherd(entries, "prize", Items.PRIZE_POTTERY_SHERD);
@@ -135,6 +147,8 @@ public class FishableSherdsAndTrimsModule extends ZetaModule {
 		addSherd(entries, "howl", Items.HOWL_POTTERY_SHERD);
 		addSherd(entries, "sheaf", Items.SHEAF_POTTERY_SHERD);
 		addSherd(entries, "scrape", Items.SCRAPE_POTTERY_SHERD);
+		
+		addCustoms(entries, extraSherds, this::addSherd);
 
 		fishableEntries = entries;
 	}
@@ -157,6 +171,20 @@ public class FishableSherdsAndTrimsModule extends ZetaModule {
 				if(enableSherds)
 					addItem(event, entry.biomes(), sherdWeight, sherdQuality, entry.item());
 			}
+	}
+	
+	private void addCustoms(List<FishableEntry> entries, List<String> customs, ListAdder adder) {
+		for(String s : customs) {
+			String[] toks = s.split("=");
+			if(toks.length != 2)
+				continue;
+			
+			Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(toks[0]));
+			if(item == Items.AIR)
+				continue;
+			
+			adder.add(entries, toks[1], item);
+		}
 	}
 
 	private void addTrim(List<FishableEntry> entries, String tag, Item item) {
@@ -190,5 +218,6 @@ public class FishableSherdsAndTrimsModule extends ZetaModule {
 	}
 
 	private static record FishableEntry(TagKey<Biome> biomes, boolean isTrim, Item item) { }
+	private static interface ListAdder { void add(List<FishableEntry> entries, String tag, Item item); }
 
 }

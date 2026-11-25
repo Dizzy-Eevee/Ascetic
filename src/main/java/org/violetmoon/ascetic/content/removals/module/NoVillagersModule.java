@@ -84,7 +84,7 @@ public class NoVillagersModule extends ZetaModule {
 			return og;
 		
 		Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(foxEmeraldReplacement));
-		if(item != null)
+		if(item != Items.AIR)
 			return new ItemStack(item);
 
 		return og;
