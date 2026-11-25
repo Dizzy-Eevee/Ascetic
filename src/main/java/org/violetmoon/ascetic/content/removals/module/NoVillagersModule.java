@@ -18,6 +18,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.worldgen.features.OreFeatures;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.horse.TraderLlama;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.item.Item;
@@ -58,7 +59,7 @@ public class NoVillagersModule extends ZetaModule {
 	@PlayEvent
 	public void onSpawn(ZEntityJoinLevel event) {
 		Entity e = event.getEntity();
-		if(e instanceof AbstractVillager || e instanceof ZombieVillager)
+		if(e instanceof AbstractVillager || e instanceof ZombieVillager || e instanceof TraderLlama)
 			event.cancel();
 	}
 	
