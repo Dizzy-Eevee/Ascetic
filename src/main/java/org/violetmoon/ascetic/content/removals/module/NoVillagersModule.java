@@ -39,7 +39,6 @@ public class NoVillagersModule extends ZetaModule {
 				Items.ZOMBIE_VILLAGER_SPAWN_EGG,
 				Items.WANDERING_TRADER_SPAWN_EGG,
 				Items.GLOBE_BANNER_PATTERN,
-				Items.IRON_GOLEM_SPAWN_EGG,
 				Items.TRADER_LLAMA_SPAWN_EGG
 		);
 		
