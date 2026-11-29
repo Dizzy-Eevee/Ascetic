@@ -34,7 +34,7 @@ function release_modrinth() {
 	"version_type": "release",
 	"loaders": ["neoforge"],
 	"featured": false,
-	"project_id": "TODO",
+	"project_id": "E8lQp4Sv",
 	"file_parts": [
 		"jar"
 	],
@@ -95,7 +95,7 @@ $CURSEFORGE_GAME_VERSION]"
 								jq --arg changelog "$GH_RELEASE_PAGE" \
 								   --argjson gamevers "$CURSEFORGE_NEOFORGE_GAMEVERS" \
 								   '.gameVersions=$ARGS.named.gamevers | .changelog=$ARGS.named.changelog')
-	curl 'https://minecraft.curseforge.com/api/projects/TODO/upload-file' \
+	curl 'https://minecraft.curseforge.com/api/projects/1828839/upload-file' \
 		 -H "X-Api-Token: $CURSEFORGE_TOKEN" \
 		 -F "metadata=$CURSEFORGE_NEOFORGE_SPEC" \
 		 -F "file=@$NEOFORGE_JAR"
@@ -103,5 +103,5 @@ $CURSEFORGE_GAME_VERSION]"
 }
 
 release_github
-#release_modrinth TODO
-#release_curseforge TODO
+release_modrinth
+release_curseforge
