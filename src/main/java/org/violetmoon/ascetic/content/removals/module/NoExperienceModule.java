@@ -2,6 +2,7 @@ package org.violetmoon.ascetic.content.removals.module;
 
 import java.util.List;
 
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.violetmoon.ascetic.base.Ascetic;
 import org.violetmoon.ascetic.base.util.LootTableUtil;
@@ -117,11 +118,21 @@ public class NoExperienceModule extends ZetaModule {
 		return og;
 	}
 	
-	public static void nixLootEnchanting(ItemStack stack, CallbackInfoReturnable<ItemStack> cbi) {
-		if(staticEnabled && removeFromLootTables) {
+	public static void nixVoidEnchanting(CallbackInfo cbi) {
+		if(staticEnabled)
+			cbi.cancel();
+	}
+	
+	public static void nixReturnableEnchanting(ItemStack stack, CallbackInfoReturnable<ItemStack> cbi) {
+		if(staticEnabled) {
 			cbi.setReturnValue(stack);
 			cbi.cancel();
 		}
+	}
+	
+	public static void nixLootEnchanting(ItemStack stack, CallbackInfoReturnable<ItemStack> cbi) {
+		if(staticEnabled)
+			nixReturnableEnchanting(stack, cbi);
 	}
 	
 	@ZetaLoadModule(clientReplacement = true)

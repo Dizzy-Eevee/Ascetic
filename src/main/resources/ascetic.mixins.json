@@ -17,7 +17,9 @@
 	"FoodDataMixin",
 	"CreativeModeTabsMixin",
 	"EnchantRandomlyFunctionMixin",
-	"EnchantWithLevelsFunctionMixin"
+	"EnchantWithLevelsFunctionMixin",
+	"EnchantmentHelperMixin",
+	"ItemStackMixin"
   ],
   "client": [
    "client.AbstractContainerScreenMixin",
