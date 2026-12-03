@@ -13,5 +13,6 @@ public class AsceticWorldgenWeights {
 	// VEGETAL_DECORATION
 	public static final int WILD_CARROT = 0;
 	public static final int WILD_POTATO = 1;
+	public static final int CORAL_SPONGE = 2;
 	
 }
