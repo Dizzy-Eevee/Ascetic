@@ -30,7 +30,7 @@ import net.minecraft.world.level.material.MapColor;
 public class OverworldQuartzOreModule extends ZetaModule {
 
 	@Config DimensionConfig dimensions = DimensionConfig.overworld(false);
-	@Config OrePocketConfig orePocket = new OrePocketConfig(-50, 50, 14, 16);
+	@Config OrePocketConfig orePocket = new OrePocketConfig(-50, 50, 32, 4);
 	
 	public static QuartzOreBlock quartzOre;
 	public static QuartzOreBlock deepslateQuartzOre;
