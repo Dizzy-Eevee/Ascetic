@@ -7,16 +7,25 @@ import org.violetmoon.zeta.event.load.ZConfigChanged;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
-import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.horse.Donkey;
+import net.minecraft.world.entity.animal.horse.Mule;
 
 @ZetaLoadModule(category = Ascetic.MODULE_REVAMPS)
 public class HorseSimplificationModule extends ZetaModule {
 
-	@Config public static double standardizedSpeed = 0.32;
-	@Config public static double standardizedJumpHeight = 0.85;
-	@Config public static int standardizedHealth = 20;
+	@Config public static double standardizedHorseSpeed = 0.32;
+	@Config public static double standardizedHorseJumpHeight = 0.85;
+	@Config public static int standardizedHorseHealth = 20;
+	
+	@Config public static double standardizedDonkeySpeed = 0.20;
+	@Config public static double standardizedDonkeyJumpHeight = 0.6;
+	@Config public static int standardizedDonkeyHealth = 20;
+	
+	@Config public static double standardizedMuleSpeed = 0.26;
+	@Config public static double standardizedMuleJumpHeight = 0.72;
+	@Config public static int standardizedMuleHealth = 20;
 	
 	private static boolean staticEnabled;
 	
@@ -29,9 +38,18 @@ public class HorseSimplificationModule extends ZetaModule {
 		if(!staticEnabled)
 			return;
 		
-		horse.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(standardizedSpeed);
-		horse.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(standardizedJumpHeight);
-		horse.getAttribute(Attributes.MAX_HEALTH).setBaseValue(standardizedHealth);
+		if(horse instanceof Mule)
+			setStats(horse, standardizedMuleSpeed, standardizedMuleJumpHeight, standardizedMuleHealth);
+		else if(horse instanceof Donkey)
+			setStats(horse, standardizedDonkeySpeed, standardizedDonkeyJumpHeight, standardizedDonkeyHealth);
+		else 
+			setStats(horse, standardizedHorseSpeed, standardizedHorseJumpHeight, standardizedHorseHealth);
+	}
+	
+	private static void setStats(AbstractHorse horse, double speed, double jump, int health) {
+		horse.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(speed);
+		horse.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(jump);
+		horse.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
 	}
 
 }
