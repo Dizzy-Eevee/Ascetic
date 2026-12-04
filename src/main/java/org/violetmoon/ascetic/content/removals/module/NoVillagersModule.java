@@ -20,7 +20,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.horse.TraderLlama;
 import net.minecraft.world.entity.monster.ZombieVillager;
-import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.WanderingTrader;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -29,6 +30,7 @@ import net.minecraft.world.item.Items;
 public class NoVillagersModule extends ZetaModule {
 
 	@Config public static boolean alsoDisableEmeralds = true;
+	@Config public static boolean alsoDisableWanderingTrader = true;
 	@Config public static String foxEmeraldReplacement = "minecraft:diamond";
 
 	private static boolean staticEnabled;
@@ -37,8 +39,11 @@ public class NoVillagersModule extends ZetaModule {
 		CreativeRemovalModule.addModuleRemovals(this, null,
 				Items.VILLAGER_SPAWN_EGG,
 				Items.ZOMBIE_VILLAGER_SPAWN_EGG,
+				Items.GLOBE_BANNER_PATTERN
+		);
+		
+		CreativeRemovalModule.addModuleRemovals(this, () -> alsoDisableWanderingTrader,
 				Items.WANDERING_TRADER_SPAWN_EGG,
-				Items.GLOBE_BANNER_PATTERN,
 				Items.TRADER_LLAMA_SPAWN_EGG
 		);
 		
@@ -58,7 +63,10 @@ public class NoVillagersModule extends ZetaModule {
 	@PlayEvent
 	public void onSpawn(ZEntityJoinLevel event) {
 		Entity e = event.getEntity();
-		if(e instanceof AbstractVillager || e instanceof ZombieVillager || e instanceof TraderLlama)
+		if(e instanceof Villager || e instanceof ZombieVillager)
+			event.cancel();
+		
+		else if(alsoDisableWanderingTrader && (e instanceof WanderingTrader || e instanceof TraderLlama))
 			event.cancel();
 	}
 	
