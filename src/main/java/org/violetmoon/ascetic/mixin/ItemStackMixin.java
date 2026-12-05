@@ -15,7 +15,7 @@ public class ItemStackMixin {
 
 	@Inject(method = "enchant", at = @At("HEAD"), cancellable = true)
 	private void enchant(Holder<Enchantment> enchantment, int level, CallbackInfo cbi) {
-		NoExperienceModule.nixVoidEnchanting(cbi);
+		NoExperienceModule.nixItemStackEnchant((ItemStack)(Object) this, cbi);
 	}
 	
 }

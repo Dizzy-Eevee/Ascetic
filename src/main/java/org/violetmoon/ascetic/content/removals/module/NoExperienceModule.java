@@ -46,6 +46,16 @@ public class NoExperienceModule extends ZetaModule {
 	@Config public static boolean alsoDisableLapis = false;
 	@Config public static boolean proactivelyRemoveEnchants = true;
 	@Config public static boolean removeFromLootTables = true;
+	
+	@Config(description = "How harsh should the Proactively Remove Enchants option attempt to remove existing enchantments.\n"
+			+ "Each level also does the previous levels."
+			+ "0: Disenchant worn items by entities."
+			+ "1: Prevent entities from enchanting items (eg: on spawn logic for enchanted armor)"
+			+ "2: Prevent item stacks from enchanting entirely (use only if having issues with lv1, can cause issues with mods that may rely on enchantments being there)") 
+	public static int removalHarshnessLevel = 1;
+	
+	@Config(description = "Items that should not have their enchantments stripped out of.")
+	public static List<String> proactiveRemovalBlacklist = Lists.newArrayList("quark:backpack");
 
 	public NoExperienceModule() {
 		CreativeRemovalModule.addModuleRemovals(this, null,
@@ -106,6 +116,10 @@ public class NoExperienceModule extends ZetaModule {
 		event.getPlayer().experienceProgress= 0;
 	}
 	
+	public static boolean canNix(ItemStack stack) {
+		return !proactiveRemovalBlacklist.contains(stack.getItem().builtInRegistryHolder().getRegisteredName());
+	}
+	
 	public static boolean canPickupFromAnvil(boolean og) {
 		if(staticEnabled)
 			return true;
@@ -118,21 +132,28 @@ public class NoExperienceModule extends ZetaModule {
 		return og;
 	}
 	
-	public static void nixVoidEnchanting(CallbackInfo cbi) {
-		if(staticEnabled)
+	public static void nixItemStackEnchant(ItemStack stack, CallbackInfo cbi) {
+		if(staticEnabled && proactivelyRemoveEnchants && removalHarshnessLevel >= 2 && canNix(stack))
 			cbi.cancel();
 	}
 	
-	public static void nixReturnableEnchanting(ItemStack stack, CallbackInfoReturnable<ItemStack> cbi) {
-		if(staticEnabled) {
+	public static void enchantItemFromProvider(ItemStack stack, CallbackInfo cbi) {
+		if(staticEnabled && proactivelyRemoveEnchants && removalHarshnessLevel >= 1 && canNix(stack))
+			cbi.cancel();
+	}
+	
+	public static void nixEnchantItem(ItemStack stack, CallbackInfoReturnable<ItemStack> cbi) {
+		if(staticEnabled && proactivelyRemoveEnchants && removalHarshnessLevel >= 1 && canNix(stack)) {
 			cbi.setReturnValue(stack);
 			cbi.cancel();
 		}
 	}
 	
 	public static void nixLootEnchanting(ItemStack stack, CallbackInfoReturnable<ItemStack> cbi) {
-		if(staticEnabled)
-			nixReturnableEnchanting(stack, cbi);
+		if(staticEnabled) {
+			cbi.setReturnValue(stack);
+			cbi.cancel();
+		}
 	}
 	
 	@ZetaLoadModule(clientReplacement = true)

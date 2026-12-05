@@ -24,12 +24,12 @@ public class EnchantmentHelperMixin {
 
 	@Inject(method = "enchantItem", at = @At("HEAD"), cancellable = true)
 	private static void enchantItem(RandomSource random, ItemStack stack, int level, RegistryAccess registryAccess, Optional<? extends HolderSet<Enchantment>> possibleEnchantments, CallbackInfoReturnable<ItemStack> cbi) {
-		NoExperienceModule.nixReturnableEnchanting(stack, cbi);
+		NoExperienceModule.nixEnchantItem(stack, cbi);
 	}
 	
 	@Inject(method = "enchantItemFromProvider", at = @At("HEAD"), cancellable = true)
 	private static void enchantItemFromProvider(ItemStack stack, RegistryAccess registries, ResourceKey<EnchantmentProvider> key, DifficultyInstance difficulty, RandomSource random, CallbackInfo cbi) {
-		NoExperienceModule.nixVoidEnchanting(cbi);
+		NoExperienceModule.enchantItemFromProvider(stack, cbi);
 	}
 	
 }
