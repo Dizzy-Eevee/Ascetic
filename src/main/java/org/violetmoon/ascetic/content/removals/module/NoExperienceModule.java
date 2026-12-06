@@ -48,10 +48,12 @@ public class NoExperienceModule extends ZetaModule {
 	@Config public static boolean removeFromLootTables = true;
 	
 	@Config(description = "How harsh should the Proactively Remove Enchants option attempt to remove existing enchantments.\n"
-			+ "Each level also does the previous levels."
-			+ "0: Disenchant worn items by entities."
-			+ "1: Prevent entities from enchanting items (eg: on spawn logic for enchanted armor)"
-			+ "2: Prevent item stacks from enchanting entirely (use only if having issues with lv1, can cause issues with mods that may rely on enchantments being there)") 
+			+ "Each level also does the previous levels.\n"
+			+ "0: Disenchant worn items by entities.\n"
+			+ "1: Prevent entities from enchanting items (eg: on spawn logic for enchanted armor)\n"
+			+ "2: Prevent item stacks from enchanting entirely (use only if having issues with lv1, can cause issues with mods that may rely on enchantments being there)")
+	@Config.Min(0)
+	@Config.Max(2)
 	public static int removalHarshnessLevel = 1;
 	
 	@Config(description = "Items that should not have their enchantments stripped out of.")
@@ -106,7 +108,7 @@ public class NoExperienceModule extends ZetaModule {
 	}
 	
 	private void disenchant(ItemStack stack) {
-		if(stack != null && !stack.isEmpty() && stack.isEnchanted())
+		if(stack != null && !stack.isEmpty() && stack.isEnchanted() && canNix(stack))
 			EnchantmentHelper.updateEnchantments(stack, list -> list.removeIf(e -> true));
 	}
 	
@@ -150,7 +152,7 @@ public class NoExperienceModule extends ZetaModule {
 	}
 	
 	public static void nixLootEnchanting(ItemStack stack, CallbackInfoReturnable<ItemStack> cbi) {
-		if(staticEnabled) {
+		if(staticEnabled && canNix(stack)) {
 			cbi.setReturnValue(stack);
 			cbi.cancel();
 		}
