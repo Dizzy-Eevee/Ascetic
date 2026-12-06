@@ -1,2 +1,2 @@
-## Ascetic 1.0-4
-* Split removing the Wandering Trader into a separate config flag in No Villagers (true by default)
+## Ascetic 1.0-5
+* Added some more config options to No Experience to better tailor how and what gets cut
