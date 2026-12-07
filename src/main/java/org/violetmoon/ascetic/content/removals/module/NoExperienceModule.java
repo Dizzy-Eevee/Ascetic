@@ -72,7 +72,7 @@ public class NoExperienceModule extends ZetaModule {
 				Items.DEEPSLATE_LAPIS_ORE
 		);
 
-		CreativeRemovalModule.addModuleRemovals(this, () -> proactivelyRemoveEnchants && removalHarshnessLevel >= 1,
+		CreativeRemovalModule.addModuleRemovals(this, () -> removeFromLootTables,
 				Items.ENCHANTED_BOOK
 		);
 	}
@@ -157,7 +157,7 @@ public class NoExperienceModule extends ZetaModule {
 	}
 	
 	public static void nixLootEnchanting(ItemStack stack, CallbackInfoReturnable<ItemStack> cbi) {
-		if(staticEnabled && proactivelyRemoveEnchants && removalHarshnessLevel >= 1 && canNix(stack)) {
+		if(staticEnabled && removeFromLootTables && canNix(stack)) {
 			cbi.setReturnValue(stack);
 			cbi.cancel();
 		}
