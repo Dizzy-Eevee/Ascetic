@@ -98,9 +98,10 @@ public class NoExperienceModule extends ZetaModule {
 	
 	@PlayEvent
 	public void onLootTableLoad(ZLootTableLoad event) {
-		LootTableUtil.removeItemFromLootTable(event, Items.EXPERIENCE_BOTTLE);
 		if(removeFromLootTables)
 			LootTableUtil.removeItemFromLootTable(event, Items.BOOK); // enchanted books aren't in the loot table, it's book with a function
+			
+		LootTableUtil.removeItemFromLootTable(event, Items.EXPERIENCE_BOTTLE);
 	}
 	
 	@PlayEvent
