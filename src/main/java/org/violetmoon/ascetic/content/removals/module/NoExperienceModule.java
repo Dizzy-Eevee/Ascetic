@@ -152,7 +152,7 @@ public class NoExperienceModule extends ZetaModule {
 	}
 	
 	public static void nixLootEnchanting(ItemStack stack, CallbackInfoReturnable<ItemStack> cbi) {
-		if(staticEnabled && canNix(stack)) {
+		if(staticEnabled && removeFromLootTables && canNix(stack)) {
 			cbi.setReturnValue(stack);
 			cbi.cancel();
 		}
